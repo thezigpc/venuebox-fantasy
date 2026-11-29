@@ -4,7 +4,8 @@
 //
 // Nothing starts by itself: staff create a contest (a draft) and start it. A live contest
 // ends by itself once its last day is over and its last slate is final, and staff then
-// confirm the winners (the rewards hook) and mark prizes handed out.
+// confirm the winners, queue venue points (the awards ledger; awards.ts sends them) and mark
+// prizes handed out.
 
 import { randomBytes } from "node:crypto";
 import type { Logger } from "@bargames/gamekit/server";
@@ -32,6 +33,8 @@ import {
   type LockRule,
   type MyEntryView,
   type Patron,
+  type Award,
+  ordinal,
   checkedInWithin,
   checkInWords,
   type Player,
@@ -48,7 +51,6 @@ import {
 } from "@fantasy/shared";
 import type { SportProvider } from "./sports/provider.js";
 import type { Store } from "./store.js";
-import type { RewardsHook } from "./rewards.js";
 
 export class LeagueError extends Error {
   constructor(
@@ -68,7 +70,8 @@ export interface LeagueOptions {
   tz: () => string;
   /** Contest names and handles only: never a member id or contact. */
   emit: (type: FantasyEvent, data: Record<string, unknown>) => void;
-  rewards: RewardsHook;
+  /** Can this box give venue points at all (not "may it now": that's the venue's switch)? */
+  pointsPossible: () => boolean;
   log: Logger;
   /** Has the source answered for these venue days (so an empty day really has no games)? */
   scheduleKnown: (sport: SportId, from: string, to: string) => boolean;
@@ -448,6 +451,13 @@ export class League {
           const e = this.store.entries.find((x) => x.id === r.entryId);
           if (e && !c.payouts.some((x) => x.scope === s.id && x.memberId === e.memberId)) c.payouts.push({ scope: s.id, memberId: e.memberId, handle: shownHandle(e), place: 1 });
         }
+        // Venue points: playing (once per contest) and the round's winners.
+        const mp = this.store.settings.memberPoints;
+        for (const e of this.entriesOf(c)) if (e.lineups[s.id]?.picks.length) this.queueAward(c, e, "played", "contest", mp.played, `${c.name} · played`);
+        for (const r of top) {
+          const e = this.store.entries.find((x) => x.id === r.entryId);
+          if (e) this.queueAward(c, e, "round", s.id, mp.roundWin, `${c.name} · ${s.label} · 1st place`, 1);
+        }
       }
     }
     if (c.status === "live") {
@@ -818,7 +828,13 @@ export class League {
       slates: c.slates.map((s) => ({ id: s.id, label: s.label, from: s.from, to: s.to, state: c.status === "draft" ? "upcoming" : this.slateState(c, s, current), winners: s.winners ?? [] })),
       season: c.status === "draft" ? [] : this.seasonRows(c),
       entries: this.entriesOf(c).length,
+      ...(this.pointsOnOffer() ? { memberPoints: this.store.settings.memberPoints } : {}),
     };
+  }
+
+  private pointsOnOffer(): boolean {
+    const mp = this.store.settings.memberPoints;
+    return this.o.pointsPossible() && (mp.played > 0 || mp.roundWin > 0 || mp.places.some((n) => n > 0));
   }
 
   myEntry(c: Contest, memberId: string): MyEntryView | null {
@@ -862,6 +878,9 @@ export class League {
       total: round2(picks.reduce((a, b) => a + b.points, 0)),
       ...(slateRow ? { place: slateRow.place } : {}),
       ...(seasonRow ? { seasonPlace: seasonRow.place, seasonPoints: seasonRow.points } : {}),
+      awards: this.store.awards
+        .filter((a) => a.contestId === c.id && a.memberId === memberId && (a.status === "given" || a.status === "pending" || a.status === "sending" || a.status === "unsure"))
+        .map((a) => ({ points: a.points, note: a.note, given: a.status === "given" })),
     };
   }
 
@@ -885,6 +904,7 @@ export class League {
     const e = this.store.entries.find((x) => x.id === entryId);
     if (!e) throw new LeagueError("There's no such entry.", 404);
     this.store.entries = this.store.entries.filter((x) => x.id !== entryId);
+    for (const a of this.store.awards) if (a.contestId === e.contestId && a.memberId === e.memberId && a.status === "pending") a.status = "cancelled";
   }
 
   markPaid(c: Contest, scope: string, memberId: string, paid: boolean): void {
@@ -894,11 +914,57 @@ export class League {
     else delete p.paidAt;
   }
 
-  /** Staff confirm the winners: the rewards hook hears about each one (a no-op for now). */
-  async confirm(c: Contest): Promise<void> {
+  /** Staff confirm the winners: the season's top three get their venue points. */
+  confirm(c: Contest): void {
     if (c.status !== "ended") throw new LeagueError("Confirm the winners once the contest has ended.", 409);
-    for (const p of c.payouts) await this.o.rewards.award(p.memberId, { note: `${c.name}: ${p.scope === "season" ? "season" : "slate"} winner` }, c.id).catch(() => undefined);
+    if (c.confirmedAt) return;
+    const places = this.store.settings.memberPoints.places;
+    for (const r of this.seasonRows(c)) {
+      if (r.points <= 0 || r.place > 3) continue;
+      const e = this.store.entries.find((x) => x.id === r.entryId);
+      if (e) this.queueAward(c, e, "place", "season", places[r.place - 1]!, `${c.name} · ${ordinal(r.place)} place`, r.place);
+    }
     c.confirmedAt = new Date(this.now()).toISOString();
+  }
+
+  // ---------------------------------------------------------------- venue points
+
+  /**
+   * Adds a gift of points to the ledger, once: the id is the contest, what for and the member,
+   * so a recount, a restart or a second confirm never gives twice. 0 points (off) adds nothing.
+   */
+  private queueAward(c: Contest, e: Entry, kind: Award["kind"], scope: string, points: number, note: string, place?: number): void {
+    if (!(points > 0) || !this.o.pointsPossible()) return;
+    const id = `${c.id}:${kind}:${scope}:${e.memberId}`;
+    if (this.store.awards.some((a) => a.id === id)) return;
+    this.store.awards.push({
+      id,
+      contestId: c.id,
+      scope,
+      kind,
+      ...(place ? { place } : {}),
+      memberId: e.memberId,
+      handle: shownHandle(e),
+      points: Math.min(10000, Math.round(points)),
+      note: note.slice(0, 120),
+      status: "pending",
+      createdAt: new Date(this.now()).toISOString(),
+      tries: 0,
+    });
+  }
+
+  /** Staff on an award: "given" (they checked the member's points), "retry" or "cancel". */
+  settleAward(id: string, action: string): void {
+    const a = this.store.awards.find((x) => x.id === id);
+    if (!a) throw new LeagueError("There's no such award.", 404);
+    if (action === "given" && (a.status === "unsure" || a.status === "pending")) {
+      a.status = "given";
+      a.givenAt = new Date(this.now()).toISOString();
+    } else if (action === "retry" && (a.status === "unsure" || a.status === "skipped" || a.status === "cancelled") && a.memberId) {
+      a.status = "pending";
+      delete a.error;
+    } else if (action === "cancel" && (a.status === "unsure" || a.status === "pending")) a.status = "cancelled";
+    else throw new LeagueError("That can't be done to this award now.", 409);
   }
 
   /** Deletes entries of contests that ended more than `retentionDays` ago. Winners' handles stay. */
@@ -913,6 +979,7 @@ export class League {
       n += before - this.store.entries.length;
       c.purgedAt = new Date(this.now()).toISOString();
       for (const p of c.payouts) p.memberId = "";
+      for (const a of this.store.awards) if (a.contestId === c.id) a.memberId = "";
     }
     return n;
   }

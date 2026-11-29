@@ -1,18 +1,18 @@
-# Bar Games integration report: Fantasy League 0.1.1
+# Bar Games integration report: Fantasy League 0.1.2
 
-- **Module:** `fantasy`, kind `app`, port 3018, `routing.basePath: true`, SDK 0.24.0, level 2.
-- **Manifest extras:** `"network": { "internet": true }` (the stats feeds), `"members": { "read": true }`.
-- **Image:** `ghcr.io/thezigpc/fantasy:0.1.1`.
+- **Module:** `fantasy`, kind `app`, port 3018, `routing.basePath: true`, SDK 0.26.0, level 2.
+- **Manifest extras:** `"network": { "internet": true }` (the stats feeds), `"members": { "read": true, "points": true }`.
+- **Image:** `ghcr.io/thezigpc/fantasy:0.1.2`.
 
 ## Checks
 
-`npx bargames validate .`: `✓ fantasy@0.1.1 (sdk level 2)`, with the expected warning that
+`npx bargames validate .`: `✓ fantasy@0.1.2 (sdk level 2)`, with the expected warning that
 the image isn't pinned by digest.
 
 `npx bargames check` against `npx bargames mock-box . --base /fantasy`:
 
 ```
-fantasy@0.1.1 · level 2 · http://127.0.0.1:3018
+fantasy@0.1.2 · level 2 · http://127.0.0.1:3018
 ✓ health /health → 200
 ✓ /__bargames/venue.json returns the box's branding ("Fantasy League (mock)")
 ✓ /__bargames/theme.css served
@@ -72,6 +72,22 @@ Standalone it keeps its own staff password and name. Off a box in development, t
 member picker stands in for members (`/api/dev/*`, refused in production). Tests cover the
 standalone name, `venue.json` saying standalone, and no picker in production.
 
+## Venue points (SDK 0.26.0)
+
+- `PlatformRewards` (`server/src/rewards.ts`): `bg.members.access().points` for the venue's
+  switch; `bg.members.awardPoints(memberId, points, note)`. MemberError 403 → ask `access()`:
+  switched off (wait) or a blocked member (skip); 404 → skip; another status → try again
+  next minute; no answer → "unsure" for staff (it may have arrived).
+- Amounts are Fantasy's settings (playing, round winner, 1st/2nd/3rd), default 0.
+- The ledger (`awards.json`) keys each award by contest, kind, scope and member: once only.
+- Notes: "Sunday Football · played", "Sunday Football · Dec 1 - Dec 7 · 1st place",
+  "Sunday Football · 2nd place". No handles in logs (award ids only).
+- Box attention: "venue points to check" (`warn`, unsure awards) and "points are waiting for
+  the venue to switch them on" (`info`), both linking `/admin#prizes`.
+- On the 0.26.0 mock box: `access().points` true; `awardPoints("…a1", 25, "Probe · 1st place")`
+  answered the new balance (the box logged `fantasy gave …a1 25`); an unknown member mapped
+  to "skipped"; `bargames check` passed.
+
 ## Business hours (SDK 0.24.0)
 
 Not used. Fantasy is played from anywhere, so no `"openHoursOnly"`. Its own open hours
@@ -79,11 +95,9 @@ Not used. Fantasy is played from anywhere, so no `"openHoursOnly"`. Its own open
 
 ## SDK requests
 
-1. **Awarding member points from an app.** `bg.members.award` needs `"manage"`, which is
-   for check-in apps. Fantasy would like to award points to its winners when staff confirm
-   them: something like `bg.rewards.award(memberId, points, note)` with its own manifest
-   permission (`"members": { "read": true, "award": true }`?) and a venue approval. Until
-   then its `RewardsHook` is a no-op and staff hand prizes out by hand.
+1. **Awarding member points from an app.** Done in SDK 0.26.0. 0.1.2 gives points with
+   `bg.members.awardPoints` (`server/src/rewards.ts`) from its own ledger
+   (`server/src/awards.ts`); see the Venue points section above.
 2. **When a member last checked in.** Done in SDK 0.24.0 (`lastVisitAt`); 0.1.1 uses it for
    "checked in within the last N hours" (`shared/src/index.ts` `checkedInWithin`), and
    `checkedInRecently` on older boxes.

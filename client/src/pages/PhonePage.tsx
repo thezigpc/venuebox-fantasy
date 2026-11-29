@@ -319,6 +319,16 @@ function TeamTab({ c, mine, me, tz, onSaved }: { c: ContestView; mine: MyEntryVi
           </div>
         </div>
       )}
+      {mine && mine.awards.length > 0 && (
+        <div className="card stack">
+          <b>Your venue points: {mine.awards.reduce((n, a) => n + a.points, 0)}</b>
+          {mine.awards.map((a, i) => (
+            <span key={i} className="small">
+              +{a.points} {a.note.split(" · ").slice(1).join(" · ")} {!a.given && <span className="muted">(on the way)</span>}
+            </span>
+          ))}
+        </div>
+      )}
       <div>
         <div className="spread small">
           <span>
@@ -561,6 +571,16 @@ function StandingsTab({ c, mine }: { c: ContestView; mine: MyEntryView | null })
   );
 }
 
+/** "50 for playing · 100 for a round win · 1st 500, 2nd 250" */
+function pointsWords(mp: NonNullable<ContestView["memberPoints"]>): string[] {
+  const out: string[] = [];
+  if (mp.played) out.push(`${mp.played} for playing`);
+  if (mp.roundWin) out.push(`${mp.roundWin} for winning a round`);
+  const places = mp.places.map((n, i) => (n ? `${["1st", "2nd", "3rd"][i]} ${n}` : "")).filter(Boolean);
+  if (places.length) out.push(`${places.join(", ")} at the end`);
+  return out;
+}
+
 function RulesTab({ c }: { c: ContestView }) {
   const def = c.scoring.rules.length ? { scoring: c.scoring } : SPORTS[c.sport].fantasy;
   return (
@@ -570,6 +590,13 @@ function RulesTab({ c }: { c: ContestView }) {
         <span>{c.prizes || "Ask the staff."}</span>
         <span className="muted small">Free to enter. Prizes are venue rewards or items, never cash.</span>
       </div>
+      {c.memberPoints && (
+        <div className="card stack">
+          <b>Venue points</b>
+          <span>{pointsWords(c.memberPoints).join(" · ")}</span>
+          <span className="muted small">They go on your member balance at the bar.</span>
+        </div>
+      )}
       <div className="card stack">
         <b>Your team</b>
         <span>

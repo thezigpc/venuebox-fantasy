@@ -129,6 +129,44 @@ export interface Payout {
   paidAt?: string;
 }
 
+/** Venue points staff give (Settings); 0 is off. The box keeps the balances. */
+export interface MemberPoints {
+  /** Once per contest, when a round the patron had a lineup in is over. */
+  played: number;
+  /** Each round's winners (ties all get it). */
+  roundWin: number;
+  /** The contest's 1st, 2nd and 3rd places, given when staff confirm the winners. */
+  places: [number, number, number];
+}
+
+export const NO_MEMBER_POINTS: MemberPoints = { played: 0, roundWin: 0, places: [0, 0, 0] };
+
+/**
+ * One gift of venue points. Its id says what for (contest, round or season, member), so the
+ * same result never gives twice. "sending" is written before the box is asked; one found
+ * after a restart becomes "unsure" and waits for staff, never sent again by itself.
+ */
+export interface Award {
+  id: string;
+  contestId: string;
+  /** A slate's id, or "season". */
+  scope: string;
+  kind: "played" | "round" | "place";
+  place?: number;
+  /** "" once the contest's entries are deleted. */
+  memberId: string;
+  handle: string;
+  points: number;
+  /** What the member's points log says, e.g. "Sunday Football · Dec 1 - Dec 7 · 1st place". */
+  note: string;
+  status: "pending" | "sending" | "given" | "unsure" | "skipped" | "cancelled";
+  /** The last reason it wasn't given. */
+  error?: string;
+  createdAt: string;
+  givenAt?: string;
+  tries: number;
+}
+
 export interface Contest {
   id: string;
   name: string;
@@ -213,6 +251,8 @@ export interface ContestView {
   slates: { id: string; label: string; from: string; to: string; state: SlateState; winners: string[] }[];
   season: StandingRow[];
   entries: number;
+  /** The venue points on offer, when staff set some and this box can give them. */
+  memberPoints?: MemberPoints;
 }
 
 export type SlateState = "upcoming" | "open" | "live" | "final";
@@ -255,6 +295,8 @@ export interface MyEntryView {
   place?: number;
   seasonPlace?: number;
   seasonPoints?: number;
+  /** Venue points this entry earned (given or on the way). */
+  awards: { points: number; note: string; given: boolean }[];
 }
 
 export interface Patron {

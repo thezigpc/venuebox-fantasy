@@ -72,8 +72,27 @@ Entries store the member id and a snapshot of the display name, nothing else. Th
 2 to 24 hours, set lineups. The hours use the member's last check-in time (SDK 0.24.0, box
 0.35.0); an older box gives no time, so there it's "today".
 Staff can hide a handle (the boards show "Player 3F2") or remove an entry. Prizes are marked
-"handed out" by hand: the platform can't award member points from an app like this yet (an
-SDK request), so the rewards hook is a no-op.
+"handed out" by hand.
+
+## Venue points
+
+The box keeps one points balance per member (SDK 0.26.0, manifest `"members": { "points": true }`);
+this app only gives. Staff choose the amounts under **Prizes and venue points**, all 0 (off) to
+start:
+
+- **For playing:** once per contest, when the first round the patron had a lineup in is over.
+- **Round winner:** when a round is final (tied winners all get it).
+- **1st, 2nd and 3rd:** the contest's places, when staff confirm the winners.
+
+The venue must also switch points on for Fantasy League (box admin → Settings → Members →
+"Who can give points"); until then awards wait, and the staff page and the box's Tonight page
+say so. Each award is a row in `awards.json` whose id is the contest, what for and the member,
+so a recount, a restart or a second confirm never gives twice. A row is saved as "sending"
+before the box is asked; if the app stops before the box answers, it comes back as "check
+this" and staff decide from the member's points log on the box ("It arrived" or "Send
+again"). A missing or blocked member is skipped. Changing the amounts doesn't change what's
+been given. Standalone there's nobody to give points to; in local development they go to
+pretend balances.
 
 ## Data sources
 
@@ -102,6 +121,7 @@ Everything lives in `DATA_DIR` (`/data` on a box, so it's in the box's settings 
 - `secrets.json` (0600): the paid source's key
 - `contests.json`: contests, slates, prices and payouts
 - `entries.json`: entries (member id, handle snapshot, lineups)
+- `awards.json`: venue points given or waiting (member id, handle, points, note)
 - `cache/`: provider data with timestamps (schedules, rosters, raw stat lines). It's capped
   at `FANTASY_CACHE_MB` (default 200): the oldest stat files no contest needs go first. A
   season of two sports is a few MB.

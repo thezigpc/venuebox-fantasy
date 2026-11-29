@@ -32,12 +32,13 @@ import { chooseIdentity, DEV_COOKIE, DEV_MEMBERS, type PatronIdentity } from "./
 import { League, LeagueError } from "./league.js";
 import { log } from "./log.js";
 import { Poller } from "./poller.js";
-import { NoRewards, type RewardsHook } from "./rewards.js";
+import { Awarder } from "./awards.js";
+import { chooseRewards, type RewardsHook } from "./rewards.js";
 import { createProvider, type SportProvider } from "./sports/provider.js";
 import { EspnSource } from "./sources/espn.js";
 import { PaidSource, PAID_PROVIDERS } from "./sources/paid.js";
 import { createFetchJson, type FetchJson, type StatsSource } from "./sources/types.js";
-import { Store } from "./store.js";
+import { cleanMemberPoints, Store } from "./store.js";
 
 export interface AppOptions {
   dataDir: string;
@@ -67,6 +68,8 @@ export interface FantasyApp {
   poller: Poller;
   auth: AdminAuth;
   identity: PatronIdentity;
+  rewards: RewardsHook;
+  awarder: Awarder;
   /** Re-syncs every running contest and saves (the minute timer runs it too). */
   sync(): Promise<void>;
   close(): Promise<void>;
@@ -116,13 +119,13 @@ export async function createApp(o: AppOptions): Promise<FantasyApp> {
   const providers = new Map<SportId, SportProvider>(SPORT_IDS.map((s) => [s, createProvider(s, data)]));
   const provider = (s: SportId) => providers.get(s)!;
 
-  const rewards = o.rewards ?? new NoRewards(log);
+  const rewards = o.rewards ?? chooseRewards(bg, !!o.production, log);
   league = new League({
     store,
     provider,
     now,
     tz,
-    rewards,
+    pointsPossible: () => rewards.kind !== "none",
     log,
     // The contest name and handles only; the box fans these out to lights, sound and feeds.
     emit: (type, d) => bg.emit({ type, data: d }),
@@ -135,6 +138,10 @@ export async function createApp(o: AppOptions): Promise<FantasyApp> {
   // Saves only what changed.
   let savedContests = JSON.stringify(store.contests);
   let savedEntries = JSON.stringify(store.entries);
+  let savedAwards = JSON.stringify(store.awards);
+  const awarder = new Awarder({ store, rewards, log, now });
+  /** Sends pending venue points in the background. */
+  const sendPoints = () => void awarder.flush().catch((err) => log.error("points", "failed", { err: String(err) }));
   async function save(): Promise<void> {
     const c = JSON.stringify(store.contests);
     if (c !== savedContests) {
@@ -145,6 +152,12 @@ export async function createApp(o: AppOptions): Promise<FantasyApp> {
     if (e !== savedEntries) {
       savedEntries = e;
       await store.saveEntries();
+    }
+    const a = JSON.stringify(store.awards);
+    if (a !== savedAwards) {
+      savedAwards = a;
+      await store.saveAwards();
+      if (store.awards.some((x) => x.status === "pending" && x.memberId)) sendPoints();
     }
   }
 
@@ -336,7 +349,8 @@ export async function createApp(o: AppOptions): Promise<FantasyApp> {
       timezoneFromBox: !!venueTz,
       onBox: bg.connected,
       identity: identity.kind,
-      rewards: rewards.available,
+      points: { kind: rewards.kind, allowed: awarder.state.allowed, checkedAt: awarder.state.checkedAt },
+      awards: [...store.awards].reverse().slice(0, 300),
       settings: { ...store.settings, paidKeySet: !!store.secrets.paidKey },
       checkInTimes,
       sources: [{ id: "espn", label: espn.label }, ...PAID_PROVIDERS.map((p) => ({ id: `paid:${p.id}`, label: `${p.label} (paid, adapter coming later)` }))],
@@ -439,7 +453,7 @@ export async function createApp(o: AppOptions): Promise<FantasyApp> {
   admin.post(
     "/contests/:id/confirm",
     safe(async (req, res) => {
-      await league.confirm(league.contest(String(req.params.id)));
+      league.confirm(league.contest(String(req.params.id)));
       await save();
       res.json({ ok: true });
     }),
@@ -499,6 +513,26 @@ export async function createApp(o: AppOptions): Promise<FantasyApp> {
     }),
   );
 
+  admin.post(
+    "/awards/:id",
+    safe(async (req, res) => {
+      const b = (req.body ?? {}) as { action?: unknown };
+      league.settleAward(String(req.params.id), String(b.action ?? ""));
+      await save();
+      res.json({ ok: true });
+    }),
+  );
+
+  /** Asks the box again whether the venue lets this app give points, and sends what's waiting. */
+  admin.post(
+    "/points/check",
+    safe(async (_req, res) => {
+      const allowed = await awarder.check();
+      if (allowed === true) await awarder.flush();
+      res.json({ ok: true, allowed });
+    }),
+  );
+
   admin.put(
     "/contests/:id/payouts",
     safe(async (req, res) => {
@@ -529,6 +563,11 @@ export async function createApp(o: AppOptions): Promise<FantasyApp> {
         const n = Number(b.retentionDays);
         if (!Number.isInteger(n) || n < 7 || n > 3650) throw new LeagueError("Keep entries for 7 to 3650 days.");
         s.retentionDays = n;
+      }
+      if (b.memberPoints !== undefined) {
+        const mp = cleanMemberPoints(b.memberPoints);
+        if (!mp) throw new LeagueError("Venue points are whole numbers from 0 to 10000.");
+        s.memberPoints = mp;
       }
       if (b.openHours !== undefined) {
         const days = (b.openHours as { days?: unknown })?.days;
@@ -616,6 +655,7 @@ export async function createApp(o: AppOptions): Promise<FantasyApp> {
           await save();
         }
       }
+      sendPoints();
       if (!bg.connected) return;
       const items: { level: "info" | "warn" | "error"; message: string; actionPath: string; count?: number }[] = [];
       for (const [sport] of league.activeSports()) {
@@ -626,6 +666,10 @@ export async function createApp(o: AppOptions): Promise<FantasyApp> {
       if (toConfirm) items.push({ level: "info", message: "Fantasy League: winners to confirm", actionPath: "/admin#prizes", count: toConfirm });
       const unpaid = store.contests.reduce((n, c) => n + c.payouts.filter((p) => !p.paidAt && p.memberId).length, 0);
       if (unpaid) items.push({ level: "info", message: "Fantasy League: prizes to hand out", actionPath: "/admin#prizes", count: unpaid });
+      const unsure = store.awards.filter((a) => a.status === "unsure").length;
+      if (unsure) items.push({ level: "warn", message: "Fantasy League: venue points to check", actionPath: "/admin#prizes", count: unsure });
+      const waiting = store.awards.filter((a) => a.status === "pending" && a.memberId).length;
+      if (waiting && awarder.state.allowed === false) items.push({ level: "info", message: "Fantasy League: points are waiting for the venue to switch them on (Settings → Members)", actionPath: "/admin#prizes", count: waiting });
       const j = JSON.stringify(items);
       if (j !== lastAttention) {
         lastAttention = j;
@@ -643,11 +687,14 @@ export async function createApp(o: AppOptions): Promise<FantasyApp> {
     poller,
     auth,
     identity,
+    rewards,
+    awarder,
     sync,
     async close() {
       clearInterval(minute);
       poller.stop();
       await poller.idle();
+      await awarder.flush().catch(() => undefined);
       await monthsRun?.catch(() => undefined);
       await save().catch(() => undefined);
       auth.close();

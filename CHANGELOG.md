@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.1.2 (2026-11-29)
+
+SDK 0.26.0: venue points.
+
+- Staff set venue points under Prizes and venue points: for playing (once per contest),
+  each round's winner, and the contest's 1st, 2nd and 3rd (given when staff confirm the
+  winners). All start at 0, so nothing is given until staff choose. Notes read like
+  "Sunday Football · Dec 1 - Dec 7 · 1st place".
+- An awards ledger (`/data/awards.json`) gives each result once, whatever the recounts,
+  restarts or second confirms. An award is saved as "sending" before the box is asked; one
+  the box never answered becomes "check this" for staff, never sent again by itself.
+- Points wait while the venue hasn't switched them on (box Settings → Members), and the
+  box's Tonight page says so. A missing or blocked member is skipped.
+- The phone shows the points on offer (Rules) and what an entry has earned.
+- Manifest: `"members": { "read": true, "points": true }`.
+
 ## 0.1.1 (2026-11-29)
 
 SDK 0.24.0.

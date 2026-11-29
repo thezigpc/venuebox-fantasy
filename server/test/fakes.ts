@@ -7,6 +7,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { FetchJson } from "../src/sources/types.js";
 import { SourceError } from "../src/sources/types.js";
+import { RewardError, type RewardsHook } from "../src/rewards.js";
+
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const fixture = (name: string): unknown => JSON.parse(readFileSync(path.join(here, "fixtures", name), "utf8"));
@@ -107,4 +109,27 @@ export function correct(summary: J, athleteId: string, category: string, key: st
       for (const a of s.athletes) if (a.athlete.id === athleteId) a.stats[s.keys.indexOf(key)] = value;
     }
   return copy as unknown as J;
+}
+
+/** A pretend box for venue points: the venue's switch, the balances, and a way to fail. */
+export class FakePoints implements RewardsHook {
+  readonly kind = "platform" as const;
+  allowedNow: boolean | "unknown" = true;
+  /** The next award answers with this instead of giving. */
+  failNext: RewardError | undefined;
+  readonly given: { memberId: string; points: number; note: string }[] = [];
+  async allowed(): Promise<boolean | "unknown"> {
+    return this.allowedNow;
+  }
+  async award(memberId: string, points: number, note: string): Promise<{ balance: number }> {
+    if (this.allowedNow !== true) throw new RewardError("not-allowed", "403");
+    const f = this.failNext;
+    this.failNext = undefined;
+    if (f) throw f;
+    this.given.push({ memberId, points, note });
+    return { balance: this.balance(memberId) };
+  }
+  balance(memberId: string): number {
+    return this.given.filter((g) => g.memberId === memberId).reduce((n, g) => n + g.points, 0);
+  }
 }

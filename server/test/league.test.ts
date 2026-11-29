@@ -13,7 +13,7 @@ import { makeBarGames } from "../src/bargames.js";
 import { createApp, type FantasyApp } from "../src/app.js";
 import { DEV_COOKIE } from "../src/identity.js";
 import { parseSummary } from "../src/sources/espn.js";
-import { CHI, DET, FakeEspn, fixture, MIA, NYK, correct, type FakeGame } from "./fakes.js";
+import { CHI, DET, FakeEspn, FakePoints, fixture, MIA, NYK, correct, type FakeGame } from "./fakes.js";
 
 const PASSWORD = "staff-password-1";
 const GB = { id: "9", abbreviation: "GB", displayName: "Green Bay Packers" };
@@ -37,14 +37,14 @@ interface Ctx {
   close(): Promise<void>;
 }
 
-async function setup(start: string, opts: { production?: boolean } = {}): Promise<Ctx> {
+async function setup(start: string, opts: { production?: boolean; points?: FakePoints } = {}): Promise<Ctx> {
   const dir = await mkdtemp(path.join(tmpdir(), "fantasy-test-"));
   const espn = new FakeEspn();
   let t = Date.parse(start);
   const bg = makeBarGames({ defaultName: "Fantasy League" });
   const events: { type: string; data?: J }[] = [];
   (bg as unknown as { emit: (e: { type: string; data?: J }) => void }).emit = (e) => void events.push(e);
-  const f = await createApp({ dataDir: dir, bg, adminPassword: PASSWORD, fetchJson: espn.fetchJson, now: () => t, spacingMs: 0, poll: false, production: opts.production });
+  const f = await createApp({ dataDir: dir, bg, adminPassword: PASSWORD, fetchJson: espn.fetchJson, now: () => t, spacingMs: 0, poll: false, production: opts.production, ...(opts.points ? { rewards: opts.points } : {}) });
   const server = f.app.listen(0);
   await new Promise<void>((r) => server.once("listening", () => r()));
   const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
@@ -481,3 +481,71 @@ test("standalone: the old name and branding, the dev picker only outside product
 });
 
 void CHI;
+
+test("venue points: off by default; playing, the round's winner and the top three, each given once", async () => {
+  const points = new FakePoints();
+  const c = await setup("2026-12-02T17:00:00Z", { points });
+  try {
+    const { thu, sun } = nflWeek(c.espn);
+    const id = await startNfl(c, { name: "Sunday Football", tiebreak: { kind: "total" }, endDate: "2026-12-07" });
+    let view = (await c.api<{ contest: ContestView }>("GET", `/api/contests/${id}`)).body.contest;
+    assert.equal(view.memberPoints, undefined, "nothing on offer until staff set amounts");
+    assert.equal((await c.api("PUT", "/api/admin/settings", { memberPoints: { played: 10, roundWin: -1, places: [500, 250, 100] } }, { admin: true })).status, 400);
+    assert.equal((await c.api("PUT", "/api/admin/settings", { memberPoints: { played: 10, roundWin: 100, places: [500, 250, 100] } }, { admin: true })).status, 200);
+    view = (await c.api<{ contest: ContestView }>("GET", `/api/contests/${id}`)).body.contest;
+    assert.deepEqual(view.memberPoints, { played: 10, roundWin: 100, places: [500, 250, 100] });
+
+    const pool = (await c.api<{ players: PoolPlayer[] }>("GET", `/api/contests/${id}/pool`)).body.players;
+    const picks = lineupFrom(pool);
+    // Sam and Riley the same full lineup (Riley's guess wins the tiebreak); Jo an empty one.
+    for (const [m, guess] of [["dev-sam", 40], ["dev-riley", 44]] as const) assert.equal((await c.api("PUT", `/api/contests/${id}/lineup`, { picks, tiebreakGuess: guess }, { member: m })).status, 200);
+    assert.equal((await c.api("POST", `/api/contests/${id}/enter`, {}, { member: "dev-jo" })).status, 200);
+    assert.equal(c.f.store.awards.length, 0, "nothing for entering alone, nothing before a round is over");
+
+    c.setNow("2026-12-06T23:30:00Z");
+    for (const g of [thu, sun]) Object.assign(g, { state: "post", completed: true });
+    thu.summary = oneTeam("8");
+    sun.summary = oneTeam("3");
+    sun.homeScore = 27;
+    sun.awayScore = 17;
+    await c.poll();
+    await c.f.awarder.flush();
+    const sam = "dev-sam", riley = "dev-riley";
+    const week = c.f.store.contests[0]!.slates[0]!.label;
+    assert.deepEqual(
+      points.given.map((g) => [g.memberId, g.points, g.note]).sort(),
+      [
+        [riley, 10, "Sunday Football · played"],
+        [riley, 100, `Sunday Football · ${week} · 1st place`],
+        [sam, 10, "Sunday Football · played"],
+      ].sort(),
+    );
+
+    // Recounts, more polls and the contest's end give nothing twice.
+    c.setNow("2026-12-08T15:00:00Z");
+    await c.poll();
+    await c.poll();
+    await c.f.awarder.flush();
+    assert.equal(points.given.length, 3);
+    assert.equal(c.f.store.contests[0]!.status, "ended");
+
+    // Staff confirm: the season's places (Sam and Riley tie for 1st). Twice is still once.
+    const season = (await c.api<{ contest: ContestView }>("GET", `/api/contests/${id}`)).body.contest.season;
+    assert.deepEqual(season.filter((r) => r.points > 0).map((r) => r.place), [1, 1]);
+    assert.equal((await c.api("POST", `/api/admin/contests/${id}/confirm`, {}, { admin: true })).status, 200);
+    assert.equal((await c.api("POST", `/api/admin/contests/${id}/confirm`, {}, { admin: true })).status, 200);
+    await c.f.awarder.flush();
+    assert.equal(points.given.length, 5);
+    assert.deepEqual([points.balance(sam), points.balance(riley), points.balance("dev-jo")], [510, 610, 0]);
+    assert.ok(points.given.some((g) => g.memberId === sam && g.note === "Sunday Football · 1st place"));
+
+    // The phone shows what an entry earned; staff see the ledger.
+    const me = (await c.api<{ me: MyEntryView }>("GET", `/api/contests/${id}`, undefined, { member: "dev-riley" })).body.me;
+    assert.equal(me.awards.reduce((n, a) => n + a.points, 0), 610);
+    assert.ok(me.awards.every((a) => a.given));
+    const st = await c.api<{ awards: { status: string }[]; points: { allowed: unknown } }>("GET", "/api/admin/state", undefined, { admin: true });
+    assert.deepEqual([st.body.awards.length, st.body.awards.every((a) => a.status === "given"), st.body.points.allowed], [5, true, true]);
+  } finally {
+    await c.close();
+  }
+});

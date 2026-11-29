@@ -5,7 +5,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { BoxAdminLink } from "@bargames/gamekit/client";
-import { addDays, CHECK_IN_HOURS, shortDay, type ContestView, type OpenHours, type Payout, type PoolPlayer, type Recommendation, type RosterSlot, type ScoringTable, type SourceHealth, type SportId } from "@fantasy/shared";
+import { addDays, CHECK_IN_HOURS, shortDay, type Award, type ContestView, type MemberPoints, type OpenHours, type Payout, type PoolPlayer, type Recommendation, type RosterSlot, type ScoringTable, type SourceHealth, type SportId } from "@fantasy/shared";
 import { adminApi, adminGet, ApiError, usePoll } from "../api";
 import { AuthGate, useStaffAuth } from "../ui/Auth";
 import { useVenue } from "../useVenue";
@@ -20,8 +20,10 @@ interface AdminState {
   /** false: a checked-in member came without a check-in time (an older box). */
   checkInTimes?: boolean;
   identity: "platform" | "dev" | "none";
-  rewards: boolean;
-  settings: { name: string; timezone: string; openHours: OpenHours; checkInRequired: boolean; checkInHours: number; retentionDays: number; source: string; paidProvider: string; paidKeySet: boolean };
+  /** Venue points: who gives them here, and whether the venue switched them on (as last asked). */
+  points: { kind: "platform" | "dev" | "none"; allowed: boolean | "unknown"; checkedAt?: string };
+  awards: Award[];
+  settings: { name: string; timezone: string; openHours: OpenHours; checkInRequired: boolean; checkInHours: number; memberPoints: MemberPoints; retentionDays: number; source: string; paidProvider: string; paidKeySet: boolean };
   sources: { id: string; label: string }[];
   sports: { id: SportId; name: string; playable: boolean; slateMode: "week" | "day"; defaults: { roster: RosterSlot[]; cap: number; scoring: ScoringTable } | null }[];
   health: (SourceHealth & { sportName: string; playersAt?: string })[];
@@ -565,7 +567,8 @@ function Prizes({ st, reload }: { st: AdminState; reload: () => void }) {
   const act = useAction(reload);
   const withPrizes = st.contests.filter((c) => c.payouts.length || (c.status === "ended" && !c.confirmedAt));
   return (
-    <Section id="prizes" title="Prizes" intro={st.rewards ? "Confirming winners sends their rewards." : "Hand prizes out at the bar and mark them here. The platform can't award member points from this app yet."}>
+    <Section id="prizes" title="Prizes and venue points" intro="Hand prizes out at the bar and mark them here. Venue points go to members' balances on the box by themselves.">
+      <VenuePoints st={st} reload={reload} />
       {!withPrizes.length && <p className="muted">Winners appear here as slates finish.</p>}
       {withPrizes.map((c) => (
         <div key={c.id} className="stack">
@@ -603,6 +606,129 @@ function Prizes({ st, reload }: { st: AdminState; reload: () => void }) {
       ))}
       <Msg msg={act.msg} />
     </Section>
+  );
+}
+
+const AWARD_WORDS: Record<Award["status"], string> = {
+  pending: "waiting",
+  sending: "sending",
+  given: "given",
+  unsure: "check this",
+  skipped: "not given",
+  cancelled: "cancelled",
+};
+
+/** The amounts staff give, whether the box lets this app give them, and what's been given. */
+function VenuePoints({ st, reload }: { st: AdminState; reload: () => void }) {
+  const act = useAction(reload);
+  const mp = st.settings.memberPoints;
+  const [form, setForm] = useState({ played: String(mp.played), roundWin: String(mp.roundWin), p1: String(mp.places[0]), p2: String(mp.places[1]), p3: String(mp.places[2]) });
+  const field = (k: keyof typeof form, label: string) => (
+    <label>
+      {label}
+      <input type="text" inputMode="numeric" value={form[k]} onChange={(e) => setForm({ ...form, [k]: e.target.value.replace(/\D/g, "").slice(0, 5) })} />
+    </label>
+  );
+  const n = (v: string) => Number(v || 0);
+  const awards = st.awards.slice(0, 60);
+  const contestName = (id: string) => st.contests.find((c) => c.id === id)?.name ?? "";
+  if (st.points.kind === "none") return <p className="muted small">Venue points need the venue box: standalone, there's nobody to give them to.</p>;
+  const allowed = st.points.allowed;
+  return (
+    <div className="stack">
+      <b>Venue points</b>
+      {st.points.kind === "dev" && <p className="muted small" style={{ margin: 0 }}>Development: points go to pretend balances in memory.</p>}
+      {st.points.kind === "platform" && (
+        <div className="spread">
+          <span className={allowed === false ? "banner warn" : "muted small"}>
+            {allowed === true
+              ? "The venue lets Fantasy League give points."
+              : allowed === false
+                ? "The venue hasn't switched points on for Fantasy League yet: box admin → Settings → Members → \"Who can give points\". Points wait until it does."
+                : "Not asked the box yet."}
+          </span>
+          <button className="small" disabled={act.busy} onClick={() => void act.run(() => adminApi.post("/points/check"), "Asked the box.")}>
+            Check again
+          </button>
+        </div>
+      )}
+      <p className="muted small" style={{ margin: 0 }}>
+        0 is off. Playing counts once per contest, when the first round they had a lineup in is over. Round winners get theirs when the round is final; the contest's top three when you confirm the winners. Ties all get the place's points. Changing these doesn't change points already given.
+      </p>
+      <div className="form-grid">
+        {field("played", "For playing")}
+        {field("roundWin", "Round winner")}
+        {field("p1", "1st place")}
+        {field("p2", "2nd place")}
+        {field("p3", "3rd place")}
+      </div>
+      <div>
+        <button
+          className="primary small"
+          disabled={act.busy}
+          onClick={() => void act.run(() => adminApi.put("/settings", { memberPoints: { played: n(form.played), roundWin: n(form.roundWin), places: [n(form.p1), n(form.p2), n(form.p3)] } }), "Saved.")}
+        >
+          Save points
+        </button>
+      </div>
+      {awards.length > 0 && (
+        <div className="table-wrap">
+          <table className="plain">
+            <thead>
+              <tr>
+                <th>Member</th>
+                <th>For</th>
+                <th style={{ textAlign: "right" }}>Points</th>
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              {awards.map((a) => (
+                <tr key={a.id}>
+                  <td>{a.memberId ? a.handle : <span className="muted">entries deleted</span>}</td>
+                  <td>
+                    {a.note || contestName(a.contestId)}
+                    {a.error && a.status !== "given" && <div className="muted small">{a.error}</div>}
+                  </td>
+                  <td style={{ textAlign: "right" }}>{a.points}</td>
+                  <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>
+                    <span className={a.status === "given" ? "chip final" : a.status === "unsure" ? "chip live" : "chip"}>{AWARD_WORDS[a.status]}</span>
+                    {a.status === "unsure" && (
+                      <>
+                        {" "}
+                        <button className="small" disabled={act.busy} title="The member's points log on the box shows it" onClick={() => void act.run(() => adminApi.post(`/awards/${encodeURIComponent(a.id)}`, { action: "given" }))}>
+                          It arrived
+                        </button>{" "}
+                        <button className="small" disabled={act.busy} title="It isn't in the member's points log" onClick={() => void act.run(() => adminApi.post(`/awards/${encodeURIComponent(a.id)}`, { action: "retry" }))}>
+                          Send again
+                        </button>
+                      </>
+                    )}
+                    {a.status === "pending" && (
+                      <>
+                        {" "}
+                        <button className="small" disabled={act.busy} onClick={() => void act.run(() => adminApi.post(`/awards/${encodeURIComponent(a.id)}`, { action: "cancel" }))}>
+                          Cancel
+                        </button>
+                      </>
+                    )}
+                    {(a.status === "skipped" || a.status === "cancelled") && a.memberId && (
+                      <>
+                        {" "}
+                        <button className="small" disabled={act.busy} onClick={() => void act.run(() => adminApi.post(`/awards/${encodeURIComponent(a.id)}`, { action: "retry" }))}>
+                          Send
+                        </button>
+                      </>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <Msg msg={act.msg} />
+    </div>
   );
 }
 
