@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import {
   addDays,
   checkLineup,
+  checkedInWithin,
+  checkInWords,
   dayKey,
   DEFAULT_OPEN_HOURS,
   duringOpenHours,
@@ -193,6 +195,19 @@ test("recommendations: the live schedule beats the calendar, and open hours matt
   assert.ok(late.score < r.score, "games at 3 AM count for less");
   const golf = recDays("2027-04-05", 7, { pga: ["2027-04-08T12:00:00Z"] }).find((x) => x.sport === "pga")!;
   assert.match(golf.reason, /^PGA Tour golf: regular season, 1 tournament over 1 weekend, 4 days of play during open hours; the Masters$/);
+});
+
+test("the check-in rule: within N hours when the box gives a time, else 'today'", () => {
+  const now = Date.parse("2026-12-02T17:00:00Z");
+  const at = (iso: string) => ({ checkedInRecently: true, lastVisitAt: iso });
+  assert.equal(checkedInWithin(at("2026-12-02T13:00:00Z"), 4, now), true); // exactly 4 hours
+  assert.equal(checkedInWithin(at("2026-12-02T12:59:00Z"), 4, now), false);
+  assert.equal(checkedInWithin(at("2026-12-01T12:00:00Z"), 0, now), true); // "today" is the box's word
+  assert.equal(checkedInWithin({ checkedInRecently: true }, 4, now), true); // an older box: no time
+  assert.equal(checkedInWithin({ checkedInRecently: false }, 4, now), false); // never checked in
+  assert.equal(checkedInWithin(at("2026-12-03T17:00:00Z"), 4, now), false); // a time from the future
+  assert.equal(checkInWords(6), "in the last 6 hours");
+  assert.equal(checkInWords(0), "today");
 });
 
 test("logs never carry a key", () => {

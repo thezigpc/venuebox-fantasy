@@ -1,18 +1,18 @@
-# Bar Games integration report: Fantasy League 0.1.0
+# Bar Games integration report: Fantasy League 0.1.1
 
-- **Module:** `fantasy`, kind `app`, port 3018, `routing.basePath: true`, SDK 0.23.0, level 2.
+- **Module:** `fantasy`, kind `app`, port 3018, `routing.basePath: true`, SDK 0.24.0, level 2.
 - **Manifest extras:** `"network": { "internet": true }` (the stats feeds), `"members": { "read": true }`.
-- **Image:** `ghcr.io/thezigpc/fantasy:0.1.0`.
+- **Image:** `ghcr.io/thezigpc/fantasy:0.1.1`.
 
 ## Checks
 
-`npx bargames validate .`: `✓ fantasy@0.1.0 (sdk level 2)`, with the expected warning that
+`npx bargames validate .`: `✓ fantasy@0.1.1 (sdk level 2)`, with the expected warning that
 the image isn't pinned by digest.
 
 `npx bargames check` against `npx bargames mock-box . --base /fantasy`:
 
 ```
-fantasy@0.1.0 · level 2 · http://127.0.0.1:3018
+fantasy@0.1.1 · level 2 · http://127.0.0.1:3018
 ✓ health /health → 200
 ✓ /__bargames/venue.json returns the box's branding ("Fantasy League (mock)")
 ✓ /__bargames/theme.css served
@@ -24,7 +24,7 @@ all checks passed
 Also on the mock box, through the gateway at `/fantasy`:
 - signed out, `/api/me` offers `bg.memberSignInUrl("/")`;
 - after `/fantasy/__bargames/dev/member`, `bg.member(req)` gives member `…a1` "Big Sam",
-  `checkedInRecently: true`; the app stored the id and the handle only;
+  `checkedInRecently: true` and `lastVisitAt` (SDK 0.24.0); the app stored the id and the handle only;
 - a contest started and Big Sam saved an NBA lineup; the mock box printed
   `x-fantasy-contest-started {"contest":"Hoops Nightly","sport":"NBA"}` (declared, no ✗);
 - the phone and TV pages load under the path prefix with the test branding.
@@ -72,6 +72,11 @@ Standalone it keeps its own staff password and name. Off a box in development, t
 member picker stands in for members (`/api/dev/*`, refused in production). Tests cover the
 standalone name, `venue.json` saying standalone, and no picker in production.
 
+## Business hours (SDK 0.24.0)
+
+Not used. Fantasy is played from anywhere, so no `"openHoursOnly"`. Its own open hours
+(Settings) only weight "What to run".
+
 ## SDK requests
 
 1. **Awarding member points from an app.** `bg.members.award` needs `"manage"`, which is
@@ -79,9 +84,9 @@ standalone name, `venue.json` saying standalone, and no picker in production.
    them: something like `bg.rewards.award(memberId, points, note)` with its own manifest
    permission (`"members": { "read": true, "award": true }`?) and a venue approval. Until
    then its `RewardsHook` is a no-op and staff hand prizes out by hand.
-2. **When a member last checked in** (`lastVisitAt` in `MemberPublic`). The brief's
-   "checked in within the last N hours" rule can only be "checked in today" with
-   `checkedInRecently`, which is what 0.1.0 does.
+2. **When a member last checked in.** Done in SDK 0.24.0 (`lastVisitAt`); 0.1.1 uses it for
+   "checked in within the last N hours" (`shared/src/index.ts` `checkedInWithin`), and
+   `checkedInRecently` on older boxes.
 3. **Pushing final standings into Leaderboard** (a season's result as a `GameResult`-like
    record with handles and points, or a Leaderboard command). Not built; listed for later.
 4. **Handle moderation.** When members' handles go through the platform's moderation,

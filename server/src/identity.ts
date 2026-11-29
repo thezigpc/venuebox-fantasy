@@ -28,7 +28,7 @@ export class PlatformIdentity implements PatronIdentity {
   async current(req: IncomingMessage): Promise<Patron | null> {
     const m = await this.bg.member(req).catch(() => undefined);
     if (!m) return null;
-    return { memberId: m.memberId, handle: cleanHandle(m.displayName) || "Member", checkedInRecently: m.checkedInRecently };
+    return { memberId: m.memberId, handle: cleanHandle(m.displayName) || "Member", checkedInRecently: m.checkedInRecently, ...(typeof m.lastVisitAt === "string" ? { lastVisitAt: m.lastVisitAt } : {}) };
   }
 
   signInUrl(returnTo: string): Promise<string | undefined> {
@@ -64,11 +64,16 @@ export class DevIdentity implements PatronIdentity {
   readonly kind = "dev" as const;
 
   async current(req: IncomingMessage): Promise<Patron | null> {
-    // "<id>" or "<id>:in" (checked in today).
+    // "<id>", "<id>:in" (checked in today, as an older box says it) or "<id>:<ISO time>" (a
+    // check-in at that time, as an SDK 0.24.0 box says it).
     const v = cookie(req, DEV_COOKIE) ?? "";
-    const [id, flag] = v.split(":");
+    const i = v.indexOf(":");
+    const id = i < 0 ? v : v.slice(0, i);
+    const flag = i < 0 ? "" : v.slice(i + 1);
     const m = DEV_MEMBERS.find((x) => x.memberId === id);
-    return m ? { ...m, checkedInRecently: flag === "in", dev: true } : null;
+    if (!m) return null;
+    const at = flag && flag !== "in" && Number.isFinite(Date.parse(flag)) ? flag : undefined;
+    return { ...m, checkedInRecently: flag === "in" || !!at, ...(at ? { lastVisitAt: at } : {}), dev: true };
   }
 
   async signInUrl(): Promise<string | undefined> {

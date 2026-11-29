@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.1 (2026-11-29)
+
+SDK 0.24.0.
+
+- The check-in rule can be "checked in at the bar in the last 2, 4, 6, 12 or 24 hours"
+  (Settings), from the member's last check-in time (`MemberPublic.lastVisitAt`, box 0.35.0).
+  On an older box, which gives no time, it falls back to "checked in today", and the staff
+  page says so.
+- The pretend member picker can check in "just now", hours ago, or "today" with no time
+  (an older box).
+
 ## 0.1.0 (2026-11-29)
 
 First release. SDK 0.23.0, GameKit 0.10.6.

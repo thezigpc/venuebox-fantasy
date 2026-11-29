@@ -3,7 +3,7 @@
 // check-in), or the pretend member picker in local development.
 
 import { useEffect, useMemo, useState } from "react";
-import { shortDay, shortTime, SPORTS, type ContestView, type MeView, type MyEntryView, type PoolPlayer, type RosterSlot, type SlateView } from "@fantasy/shared";
+import { checkInWords, shortDay, shortTime, SPORTS, type ContestView, type MeView, type MyEntryView, type PoolPlayer, type RosterSlot, type SlateView } from "@fantasy/shared";
 import { ApiError, get, request, usePoll } from "../api";
 import { pts, StandingsTable } from "../ui/Standings";
 import { useVenue } from "../useVenue";
@@ -88,12 +88,21 @@ function SignIn({ me, onChange }: { me: MeView; onChange: () => void }) {
   );
 }
 
+function devCheckIn(p: MeView["patron"]): string {
+  if (!p?.checkedInRecently) return "";
+  if (!p.lastVisitAt) return "today";
+  const h = Math.round((Date.now() - Date.parse(p.lastVisitAt)) / 3_600_000);
+  return h >= 6 ? "8h" : h >= 2 ? "3h" : "now";
+}
+
 /** Local development only: be one of the pretend members. */
 function DevPicker({ me, onChange }: { me: MeView; onChange: () => void }) {
   const members = usePoll<{ members: { memberId: string; handle: string }[] }>("/api/dev/members", 600_000).data?.members ?? [];
-  const [checkedIn, setCheckedIn] = useState(!!me.patron?.checkedInRecently);
-  const pick = async (memberId: string | null, inToday = checkedIn) => {
-    await request("POST", "/api/dev/member", { memberId, checkedIn: inToday });
+  // The pretend check-in: none, "now", an older box's "today" (no time), or some hours ago.
+  const [checkedIn, setCheckedIn] = useState<string>(devCheckIn(me.patron));
+  const pick = async (memberId: string | null, when = checkedIn) => {
+    const value = when === "now" ? true : when === "today" ? "today" : when.endsWith("h") ? new Date(Date.now() - parseInt(when, 10) * 3_600_000).toISOString() : false;
+    await request("POST", "/api/dev/member", { memberId, checkedIn: value });
     onChange();
   };
   return (
@@ -112,16 +121,21 @@ function DevPicker({ me, onChange }: { me: MeView; onChange: () => void }) {
             </button>
           )}
         </div>
-        <label className="check">
-          <input
-            type="checkbox"
-            checked={checkedIn}
+        <label>
+          Checked in{" "}
+          <select
+            value={checkedIn}
             onChange={(e) => {
-              setCheckedIn(e.target.checked);
-              if (me.patron) void pick(me.patron.memberId, e.target.checked);
+              setCheckedIn(e.target.value);
+              if (me.patron) void pick(me.patron.memberId, e.target.value);
             }}
-          />
-          Checked in today
+          >
+            <option value="">never</option>
+            <option value="now">just now</option>
+            <option value="3h">3 hours ago</option>
+            <option value="8h">8 hours ago</option>
+            <option value="today">today (older box, no time)</option>
+          </select>
         </label>
       </div>
     </details>
@@ -267,7 +281,7 @@ function TeamTab({ c, mine, me, tz, onSaved }: { c: ContestView; mine: MyEntryVi
   const draftKey = JSON.stringify(d.map((id, i) => (id ? [slotList[i]!.id, id] : null)).filter(Boolean).sort());
   const dirty = savedKey !== draftKey || (c.tiebreak.kind === "total" && guess !== String(mine?.lineup?.tiebreakGuess ?? ""));
   const patron = me?.patron;
-  const blockedByCheckIn = !!me?.checkInRequired && !!patron && !patron.checkedInRecently;
+  const blockedByCheckIn = !!me?.checkInRequired && !!patron && !me.checkInOk;
   const slateLocked = c.lockRule === "slate" && s.state !== "open";
   const isLocked = (id: string) => slateLocked || byId.get(id)?.locked || savedPicks.get(id)?.locked || false;
   const canEdit = !!patron && !blockedByCheckIn && !slateLocked && s.state !== "final";
@@ -291,7 +305,7 @@ function TeamTab({ c, mine, me, tz, onSaved }: { c: ContestView; mine: MyEntryVi
 
   return (
     <div className="stack">
-      {blockedByCheckIn && <div className="banner warn">Check in at the bar today to change your lineup.</div>}
+      {blockedByCheckIn && <div className="banner warn">Check in at the bar {checkInWords(me.checkInHours)} to change your lineup.</div>}
       {slateLocked && <div className="banner">Lineups for {s.label} are locked. Points update as the games go.</div>}
       {mine && (s.state === "live" || s.state === "final") && (
         <div className="card spread">

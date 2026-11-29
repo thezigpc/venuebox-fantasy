@@ -5,7 +5,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { BoxAdminLink } from "@bargames/gamekit/client";
-import { addDays, shortDay, type ContestView, type OpenHours, type Payout, type PoolPlayer, type Recommendation, type RosterSlot, type ScoringTable, type SourceHealth, type SportId } from "@fantasy/shared";
+import { addDays, CHECK_IN_HOURS, shortDay, type ContestView, type OpenHours, type Payout, type PoolPlayer, type Recommendation, type RosterSlot, type ScoringTable, type SourceHealth, type SportId } from "@fantasy/shared";
 import { adminApi, adminGet, ApiError, usePoll } from "../api";
 import { AuthGate, useStaffAuth } from "../ui/Auth";
 import { useVenue } from "../useVenue";
@@ -17,9 +17,11 @@ interface AdminState {
   timezone: string;
   timezoneFromBox: boolean;
   onBox: boolean;
+  /** false: a checked-in member came without a check-in time (an older box). */
+  checkInTimes?: boolean;
   identity: "platform" | "dev" | "none";
   rewards: boolean;
-  settings: { name: string; timezone: string; openHours: OpenHours; checkInRequired: boolean; retentionDays: number; source: string; paidProvider: string; paidKeySet: boolean };
+  settings: { name: string; timezone: string; openHours: OpenHours; checkInRequired: boolean; checkInHours: number; retentionDays: number; source: string; paidProvider: string; paidKeySet: boolean };
   sources: { id: string; label: string }[];
   sports: { id: SportId; name: string; playable: boolean; slateMode: "week" | "day"; defaults: { roster: RosterSlot[]; cap: number; scoring: ScoringTable } | null }[];
   health: (SourceHealth & { sportName: string; playersAt?: string })[];
@@ -706,8 +708,22 @@ function Settings({ st, reload }: { st: AdminState; reload: () => void }) {
     <Section id="settings" title="Settings">
       <label className="check">
         <input type="checkbox" checked={s.checkInRequired} onChange={(e) => void act.run(() => adminApi.put("/settings", { checkInRequired: e.target.checked }), "Saved.")} />
-        Lineups can only be set by patrons who checked in at the bar today
+        Lineups can only be set by patrons who checked in at the bar
+        <select
+          value={s.checkInHours}
+          disabled={!s.checkInRequired}
+          onChange={(e) => void act.run(() => adminApi.put("/settings", { checkInHours: Number(e.target.value) }), "Saved.")}
+        >
+          {CHECK_IN_HOURS.map((h) => (
+            <option key={h} value={h}>
+              {h === 0 ? "today" : `in the last ${h} hours`}
+            </option>
+          ))}
+        </select>
       </label>
+      {s.checkInRequired && s.checkInHours > 0 && st.onBox && st.checkInTimes === false && (
+        <p className="muted small">This box doesn't give check-in times yet (it needs box 0.35.0), so "today" applies until it does.</p>
+      )}
       <div className="form-grid">
         {!st.onBox && (
           <label>

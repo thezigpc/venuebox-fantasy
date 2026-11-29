@@ -32,6 +32,8 @@ import {
   type LockRule,
   type MyEntryView,
   type Patron,
+  checkedInWithin,
+  checkInWords,
   type Player,
   type PoolPlayer,
   type ScoringTable,
@@ -593,9 +595,15 @@ export class League {
     return this.store.entries.find((e) => e.contestId === c.id && e.memberId === memberId);
   }
 
+  /** Whether a patron meets the venue's check-in rule now (true when there's no rule). */
+  checkInOk(patron: Patron): boolean {
+    const s = this.store.settings;
+    return !s.checkInRequired || checkedInWithin(patron, s.checkInHours, this.now());
+  }
+
   private mayChange(patron: Patron | null): Patron {
     if (!patron) throw new LeagueError("Sign in as a patron to play.", 401);
-    if (this.store.settings.checkInRequired && !patron.checkedInRecently) throw new LeagueError("Check in at the bar today to set your lineup.", 403);
+    if (!this.checkInOk(patron)) throw new LeagueError(`Check in at the bar ${checkInWords(this.store.settings.checkInHours)} to set your lineup.`, 403);
     return patron;
   }
 

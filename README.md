@@ -60,7 +60,7 @@ watch but not play.
 
 Identity is behind one seam, `PatronIdentity` (`server/src/identity.ts`):
 
-- **On a box:** the venue's members (SDK 0.22.0, manifest `"members": { "read": true }`).
+- **On a box:** the venue's members (SDK 0.22.0, check-in times from 0.24.0; manifest `"members": { "read": true }`).
   `bg.member(req)` gives a member id, a display name and "checked in today"; the app never
   sees a phone number or an email. A phone becomes a member's when it opens the link the
   check-in app shows. "Sign in as a patron" goes to `bg.memberSignInUrl()`.
@@ -68,7 +68,9 @@ Identity is behind one seam, `PatronIdentity` (`server/src/identity.ts`):
 - **Standalone in production:** nobody can enter.
 
 Entries store the member id and a snapshot of the display name, nothing else. The optional
-**check-in rule** (Settings) lets only members who checked in at the bar today set lineups.
+**check-in rule** (Settings) lets only members who checked in at the bar today, or in the last
+2 to 24 hours, set lineups. The hours use the member's last check-in time (SDK 0.24.0, box
+0.35.0); an older box gives no time, so there it's "today".
 Staff can hide a handle (the boards show "Player 3F2") or remove an entry. Prizes are marked
 "handed out" by hand: the platform can't award member points from an app like this yet (an
 SDK request), so the rewards hook is a no-op.

@@ -32,7 +32,7 @@ interface Ctx {
   espn: FakeEspn;
   events: { type: string; data?: J }[];
   setNow(iso: string): void;
-  api<T = J>(method: string, url: string, body?: unknown, as?: { member?: string; checkedIn?: boolean; admin?: boolean }): Promise<{ status: number; body: T }>;
+  api<T = J>(method: string, url: string, body?: unknown, as?: { member?: string; checkedIn?: boolean | string; admin?: boolean }): Promise<{ status: number; body: T }>;
   poll(sport?: "nfl" | "nba"): Promise<void>;
   close(): Promise<void>;
 }
@@ -52,7 +52,7 @@ async function setup(start: string, opts: { production?: boolean } = {}): Promis
   const api: Ctx["api"] = async (method, url, body, as = {}) => {
     const headers: Record<string, string> = {};
     if (body !== undefined) headers["content-type"] = "application/json";
-    if (as.member) headers.cookie = `${DEV_COOKIE}=${as.member}${as.checkedIn ? ":in" : ""}`;
+    if (as.member) headers.cookie = `${DEV_COOKIE}=${as.member}${as.checkedIn === true ? ":in" : as.checkedIn ? `:${as.checkedIn}` : ""}`;
     if (as.admin) {
       if (!token) {
         const r = await fetch(`${base}/api/admin/login`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ password: PASSWORD }) });
@@ -246,8 +246,34 @@ test("the check-in rule: only members who checked in today may change lineups", 
     assert.equal((await c.api("POST", `/api/contests/${id}/enter`, {}, { member: "dev-sam" })).status, 403);
     const yes = await c.api("PUT", `/api/contests/${id}/lineup`, { picks: lineupFrom(pool) }, { member: "dev-sam", checkedIn: true });
     assert.equal(yes.status, 200);
-    const me = await c.api<{ checkInRequired: boolean; patron: { checkedInRecently: boolean } }>("GET", "/api/me", undefined, { member: "dev-sam" });
-    assert.deepEqual([me.body.checkInRequired, me.body.patron.checkedInRecently], [true, false]);
+    const me = await c.api<{ checkInRequired: boolean; checkInOk: boolean; patron: { checkedInRecently: boolean } }>("GET", "/api/me", undefined, { member: "dev-sam" });
+    assert.deepEqual([me.body.checkInRequired, me.body.checkInOk, me.body.patron.checkedInRecently], [true, false, false]);
+  } finally {
+    await c.close();
+  }
+});
+
+test("the check-in rule within N hours: uses the box's check-in time, else its 'today'", async () => {
+  const c = await setup("2026-12-02T17:00:00Z");
+  try {
+    nflWeek(c.espn);
+    const id = await startNfl(c);
+    assert.equal((await c.api("PUT", "/api/admin/settings", { checkInRequired: true, checkInHours: 4 }, { admin: true })).status, 200);
+    assert.equal((await c.api("PUT", "/api/admin/settings", { checkInHours: 5 }, { admin: true })).status, 400);
+    const pool = (await c.api<{ players: PoolPlayer[] }>("GET", `/api/contests/${id}/pool`)).body.players;
+    const picks = lineupFrom(pool);
+    // 5 hours before the fake clock's 17:00: too long ago for "4 hours".
+    const old = await c.api<{ error: string }>("PUT", `/api/contests/${id}/lineup`, { picks }, { member: "dev-sam", checkedIn: "2026-12-02T12:00:00.000Z" });
+    assert.equal(old.status, 403);
+    assert.match(old.body.error, /in the last 4 hours/);
+    // 3 hours before: fine.
+    assert.equal((await c.api("PUT", `/api/contests/${id}/lineup`, { picks }, { member: "dev-sam", checkedIn: "2026-12-02T14:00:00.000Z" })).status, 200);
+    const me = await c.api<{ checkInHours: number; checkInOk: boolean }>("GET", "/api/me", undefined, { member: "dev-sam", checkedIn: "2026-12-02T14:00:00.000Z" });
+    assert.deepEqual([me.body.checkInHours, me.body.checkInOk], [4, true]);
+    // An older box: checked in today, no time. Falls back to "today", and staff are told.
+    assert.equal((await c.api("PUT", `/api/contests/${id}/lineup`, { picks }, { member: "dev-riley", checkedIn: true })).status, 200);
+    const st = await c.api<{ checkInTimes?: boolean }>("GET", "/api/admin/state", undefined, { admin: true });
+    assert.equal(st.body.checkInTimes, false);
   } finally {
     await c.close();
   }

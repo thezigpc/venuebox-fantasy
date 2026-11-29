@@ -22,6 +22,7 @@ import {
   type Contest,
   type MeView,
   type Patron,
+  CHECK_IN_HOURS,
   type SportId,
 } from "@fantasy/shared";
 import { venueInfo } from "./bargames.js";
@@ -75,6 +76,14 @@ const safe =
   (fn: (req: Request, res: Response) => Promise<void>) =>
   (req: Request, res: Response, next: NextFunction) =>
     void fn(req, res).catch(next);
+
+/** The dev cookie's check-in part (see DevIdentity). */
+function devFlag(v: unknown): string {
+  if (v === true) return `:${new Date().toISOString()}`;
+  if (v === "today") return ":in";
+  if (typeof v === "string" && Number.isFinite(Date.parse(v))) return `:${new Date(Date.parse(v)).toISOString()}`;
+  return "";
+}
 
 export async function createApp(o: AppOptions): Promise<FantasyApp> {
   const bg = o.bg;
@@ -170,9 +179,14 @@ export async function createApp(o: AppOptions): Promise<FantasyApp> {
 
   // ---------------------------------------------------------------- patrons
 
+  /** Whether the box gives check-in times; unknown until a checked-in member is seen. */
+  let checkInTimes: boolean | undefined;
+
   /** The patron behind a request, with every entry's handle kept in step. */
   async function patron(req: Request): Promise<Patron | null> {
     const p = await identity.current(req);
+    // A checked-in member with no time means an older box (before SDK 0.24.0 / box 0.35.0).
+    if (p?.checkedInRecently) checkInTimes = !!p.lastVisitAt;
     if (p) for (const e of store.entries) if (e.memberId === p.memberId) league.refreshHandle(e, p.handle);
     return p;
   }
@@ -200,7 +214,8 @@ export async function createApp(o: AppOptions): Promise<FantasyApp> {
     "/api/me",
     safe(async (req, res) => {
       const p = await patron(req);
-      const body: MeView = { patron: p, checkInRequired: store.settings.checkInRequired, devPicker: identity.kind === "dev" };
+      const s = store.settings;
+      const body: MeView = { patron: p, checkInRequired: s.checkInRequired, checkInHours: s.checkInHours, checkInOk: p ? league.checkInOk(p) : false, devPicker: identity.kind === "dev" };
       if (!p) {
         const url = await identity.signInUrl("/");
         if (url) body.signInUrl = url;
@@ -215,13 +230,15 @@ export async function createApp(o: AppOptions): Promise<FantasyApp> {
   if (identity.kind === "dev") {
     app.get("/api/dev/members", (_req, res) => void res.json({ members: DEV_MEMBERS }));
     app.post("/api/dev/member", express.json({ limit: "1kb" }), (req, res) => {
+      // checkedIn: true is "checked in now" (as an SDK 0.24.0 box says it), "today" is an older
+      // box's "checked in today" with no time, an ISO time is a check-in then.
       const b = (req.body ?? {}) as { memberId?: unknown; checkedIn?: unknown };
       const m = DEV_MEMBERS.find((x) => x.memberId === b.memberId);
       if (!m) {
         res.setHeader("Set-Cookie", `${DEV_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax`);
         return void res.json({ ok: true });
       }
-      res.setHeader("Set-Cookie", `${DEV_COOKIE}=${encodeURIComponent(`${m.memberId}${b.checkedIn ? ":in" : ""}`)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000`);
+      res.setHeader("Set-Cookie", `${DEV_COOKIE}=${encodeURIComponent(`${m.memberId}${devFlag(b.checkedIn)}`)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000`);
       res.json({ ok: true });
     });
   }
@@ -321,6 +338,7 @@ export async function createApp(o: AppOptions): Promise<FantasyApp> {
       identity: identity.kind,
       rewards: rewards.available,
       settings: { ...store.settings, paidKeySet: !!store.secrets.paidKey },
+      checkInTimes,
       sources: [{ id: "espn", label: espn.label }, ...PAID_PROVIDERS.map((p) => ({ id: `paid:${p.id}`, label: `${p.label} (paid, adapter coming later)` }))],
       sports: SPORT_IDS.map((s) => ({ id: s, name: SPORTS[s].name, playable: playableSports().includes(s), slateMode: SPORTS[s].slateMode, defaults: SPORTS[s].fantasy ? { roster: SPORTS[s].fantasy!.roster, cap: SPORTS[s].fantasy!.cap, scoring: SPORTS[s].fantasy!.scoring } : null })),
       health: SPORT_IDS.map((s) => ({ ...data.healthOf(s), sportName: SPORTS[s].name, playersAt: data.playersAt(s) ? new Date(data.playersAt(s)).toISOString() : undefined })),
@@ -502,6 +520,11 @@ export async function createApp(o: AppOptions): Promise<FantasyApp> {
         s.timezone = String(b.timezone);
       }
       if (b.checkInRequired !== undefined) s.checkInRequired = !!b.checkInRequired;
+      if (b.checkInHours !== undefined) {
+        const n = Number(b.checkInHours);
+        if (!(CHECK_IN_HOURS as readonly number[]).includes(n)) throw new LeagueError(`Choose ${CHECK_IN_HOURS.join(", ")} hours (0 is "today").`);
+        s.checkInHours = n;
+      }
       if (b.retentionDays !== undefined) {
         const n = Number(b.retentionDays);
         if (!Number.isInteger(n) || n < 7 || n > 3650) throw new LeagueError("Keep entries for 7 to 3650 days.");

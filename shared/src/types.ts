@@ -261,6 +261,8 @@ export interface Patron {
   memberId: string;
   handle: string;
   checkedInRecently: boolean;
+  /** Their last check-in (ISO), from SDK 0.24.0 boxes; absent when they never checked in, or on an older box. */
+  lastVisitAt?: string;
   /** The pretend member picker (local work only). */
   dev?: boolean;
 }
@@ -269,8 +271,12 @@ export interface MeView {
   patron: Patron | null;
   /** Where to send someone who isn't signed in; absent when nobody can sign in here. */
   signInUrl?: string;
-  /** Lineups need a check-in today (venue setting). */
+  /** Lineups need a recent check-in (venue setting). */
   checkInRequired: boolean;
+  /** How recent: within this many hours, or 0 for "today". */
+  checkInHours: number;
+  /** Whether this patron meets the check-in rule right now (true when there's no rule). */
+  checkInOk: boolean;
   devPicker: boolean;
 }
 

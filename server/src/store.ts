@@ -8,7 +8,7 @@
 
 import { chmod } from "node:fs/promises";
 import { createJsonStore, type JsonStore } from "@bargames/gamekit/server";
-import { DEFAULT_OPEN_HOURS, type Contest, type Entry, type OpenHours } from "@fantasy/shared";
+import { CHECK_IN_HOURS, DEFAULT_OPEN_HOURS, type Contest, type Entry, type OpenHours } from "@fantasy/shared";
 
 export type SourceId = "espn" | "paid";
 
@@ -17,8 +17,10 @@ export interface Settings {
   /** Used when the box doesn't say (standalone, older boxes). */
   timezone: string;
   openHours: OpenHours;
-  /** Lineups can only be saved by members who checked in today. */
+  /** Lineups can only be saved by members who checked in recently. */
   checkInRequired: boolean;
+  /** "Recently": within this many hours of their last check-in, or 0 for "today". */
+  checkInHours: number;
   /** Days after a contest ends that its entries are kept. */
   retentionDays: number;
   source: SourceId;
@@ -35,7 +37,7 @@ const isArr = (v: unknown): v is unknown[] => Array.isArray(v);
 
 export class Store {
   readonly json: JsonStore;
-  settings: Settings = { name: "", timezone: "", openHours: DEFAULT_OPEN_HOURS, checkInRequired: false, retentionDays: 365, source: "espn", paidProvider: "" };
+  settings: Settings = { name: "", timezone: "", openHours: DEFAULT_OPEN_HOURS, checkInRequired: false, checkInHours: 0, retentionDays: 365, source: "espn", paidProvider: "" };
   secrets: Secrets = { paidKey: "" };
   contests: Contest[] = [];
   entries: Entry[] = [];
@@ -48,6 +50,7 @@ export class Store {
     const s = await this.json.read<Settings>("settings.json", isObj as unknown as (v: unknown) => v is Settings);
     if (s) {
       this.settings = { ...this.settings, ...s };
+      if (!(CHECK_IN_HOURS as readonly number[]).includes(this.settings.checkInHours)) this.settings.checkInHours = 0;
       if (!isObj(this.settings.openHours) || !isArr(this.settings.openHours.days) || this.settings.openHours.days.length !== 7) this.settings.openHours = DEFAULT_OPEN_HOURS;
     }
     const sec = await this.json.read<Secrets>("secrets.json", isObj as unknown as (v: unknown) => v is Secrets);
