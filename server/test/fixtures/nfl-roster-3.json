@@ -1,0 +1,1023 @@
+{
+ "athletes": [
+  {
+   "position": "offense",
+   "items": [
+    {
+     "id": "4434153",
+     "displayName": "Tyson Bagent",
+     "position": {
+      "abbreviation": "QB"
+     },
+     "injuries": [],
+     "status": {
+      "type": "active"
+     }
+    },
+    {
+     "id": "5125873",
+     "displayName": "Theo Benedet",
+     "position": {
+      "abbreviation": "OT"
+     },
+     "injuries": [],
+     "status": {
+      "type": "active"
+     }
+    },
+    {
+     "id": "3116729",
+     "displayName": "Garrett Bradbury",
+     "position": {
+      "abbreviation": "C"
+     },
+     "injuries": [],
+     "status": {
+      "type": "active"
+     }
+    },
+    {
+     "id": "4685278",
+     "displayName": "Luther Burden III",
+     "position": {
+      "abbreviation": "WR"
+     },
+     "injuries": [],
+     "status": {
+      "type": "active"
+     }
+    },
+    {
+     "id": "3948283",
+     "displayName": "Stephen Carlson",
+     "position": {
+      "abbreviation": "TE"
+     },
+     "injuries": [],
+     "status": {
+      "type": "active"
+     }
+    },
+    {
+     "id": "5065495",
+     "displayName": "Kaden Davis",
+     "position": {
+      "abbreviation": "WR"
+     },
+     "injuries": [],
+     "status": {
+      "type": "active"
+     }
+    },
+    {
+     "id": "3930040",
+     "displayName": "Jonah Jackson",
+     "position": {
+      "abbreviation": "G"
+     },
+     "injuries": [],
+     "status": {
+      "type": "active"
+     }
+    },
+    {
+     "id": "4426386",
+     "displayName": "Roschon Johnson",
+     "position": {
+      "abbreviation": "RB"
+     },
+     "injuries": [
+      {
+       "status": "Out"
+      }
+     ],
+     "status": {
+      "type": "active"
+     }
+    },
+    {
+     "id": "4686907",
+     "displayName": "Logan Jones",
+     "position": {
+      "abbreviation": "C"
+     },
+     "injuries": [],
+     "status": {
+      "type": "active"
+     }
+    },
+    {
+     "id": "15168",
+     "displayName": "Case Keenum",
+     "position": {
+      "abbreviation": "QB"
+     },
+     "injuries": [
+      {
+       "status": "Out"
+      }
+     ],
+     "status": {
+      "type": "active"
+     }
+    },
+    {
+     "id": "4723086",
+     "displayName": "Colston Loveland",
+     "position": {
+      "abbreviation": "TE"
+     },
+     "injuries": [
+      {
+       "status": "Doubtful"
+      }
+     ],
+     "status": {
+      "type": "active"
+     }
+    },
+    {
+     "id": "4360319",
+     "displayName": "Jordan McFadden",
+     "position": {
+      "abbreviation": "G"
+     },
+     "injuries": [
+      {
+       "status": "Out"
+      }
+     ],
+     "status": {
+      "type": "active"
+     }
+    },
+    {
+     "id": "4608686",
+     "displayName": "Kyle Monangai",
+     "position": {
+      "abbreviation": "RB"
+     },
+     "injuries": [],
+     "status": {
+      "type": "active"
+     }
+    },
+    {
+     "id": "4695895",
+     "displayName": "Luke Newman",
+     "position": {
+      "abbreviation": "OT"
+     },
+     "injuries": [],
+     "status": {
+      "type": "active"
+     }
+    },
+    {
+     "id": "4431299",
+     "displayName": "Rome Odunze",
+     "position": {
+      "abbreviation": "WR"
+     },
+     "injuries": [],
+     "status": {
+      "type": "active"
+     }
+    },
+    {
+     "id": "2973405",
+     "displayName": "Kalif Raymond",
+     "position": {
+      "abbreviation": "WR"
+     },
+     "injuries": [],
+     "status": {
+      "type": "active"
+     }
+    },
+    {
+     "id": "4685504",
+     "displayName": "Sam Roush",
+     "position": {
+      "abbreviation": "TE"
+     },
+     "injuries": [],
+     "status": {
+      "type": "active"
+     }
+    },
+    {
+     "id": "4259545",
+     "displayName": "D'Andre Swift",
+     "position": {
+      "abbreviation": "RB"
+     },
+     "injuries": [],
+     "status": {
+      "type": "active"
+     }
+    },
+    {
+     "id": "4869748",
+     "displayName": "Zavion Thomas",
+     "position": {
+      "abbreviation": "WR"
+     },
+     "injuries": [],
+     "status": {
+      "type": "active"
+     }
+    },
+    {
+     "id": "2577773",
+     "displayName": "Joe Thuney",
+     "position": {
+      "abbreviation": "G"
+     },
+     "injuries": [],
+     "status": {
+      "type": "active"
+     }
+    },
+    {
+     "id": "4432595",
+     "displayName": "Ozzy Trapilo",
+     "position": {
+      "abbreviation": "OT"
+     },
+     "injuries": [],
+     "status": {
+      "type": "active"
+     }
+    },
+    {
+     "id": "5160110",
+     "displayName": "Jahdae Walker",
+     "position": {
+      "abbreviation": "WR"
+     },
+     "injuries": [],
+     "status": {
+      "type": "active"
+     }
+    },
+    {
+     "id": "4431611",
+     "displayName": "Caleb Williams",
+     "position": {
+      "abbreviation": "QB"
+     },
+     "injuries": [
+      {
+       "status": "Questionable"
+      }
+     ],
+     "status": {
+      "type": "active"
+     }
+    },
+    {
+     "id": "4426358",
+     "displayName": "Darnell Wright",
+     "position": {
+      "abbreviation": "OT"
+     },
+     "injuries": [],
+     "status": {
+      "type": "active"
+     }
+    }
+   ]
+  },
+  {
+   "position": "defense",
+   "items": [
+    {
+     "id": "4240459",
+     "displayName": "Josh Blackwell",
+     "position": {
+      "abbreviation": "CB"
+     },
+     "injuries": [],
+     "status": {
+      "type": "active"
+     }
+    },
+    {
+     "id": "4683553",
+     "displayName": "Austin Booker",
+     "position": {
+      "abbreviation": "DE"
+     },
+     "injuries": [],
+     "status": {
+      "type": "active"
+     }
+    },
+    {
+     "id": "4036261",
+     "displayName": "Devin Bush",
+     "position": {
+      "abbreviation": "LB"
+     },
+     "injuries": [],
+     "status": {
+      "type": "active"
+     }
+    },
+    {
+     "id": "3124058",
+     "displayName": "Marcus Davenport",
+     "position": {
+      "abbreviation": "DE"
+     },
+     "injuries": [],
+     "status": {
+      "type": "active"
+     }
+    },
+    {
+     "id": "3121544",
+     "displayName": "T.J. Edwards",
+     "position": {
+      "abbreviation": "LB"
+     },
+     "injuries": [],
+     "status": {
+      "type": "active"
+     }
+    },
+    {
+     "id": "4911952",
+     "displayName": "Keyshaun Elliott",
+     "position": {
+      "abbreviation": "LB"
+     },
+     "injuries": [],
+     "status": {
+      "type": "active"
+     }
+    },
+    {
+     "id": "3892883",
+     "displayName": "Neville Gallimore",
+     "position": {
+      "abbreviation": "DT"
+     },
+     "injuries": [],
+     "status": {
+      "type": "active"
+     }
+    },
+    {
+     "id": "4361093",
+     "displayName": "Kyler Gordon",
+     "position": {
+      "abbreviation": "CB"
+     },
+     "injuries": [
+      {
+       "status": "Out"
+      }
+     ],
+     "status": {
+      "type": "active"
+     }
+    },
+    {
+     "id": "4365629",
+     "displayName": "Daniel Hardy",
+     "position": {
+      "abbreviation": "DE"
+     },
+     "injuries": [],
+     "status": {
+      "type": "active"
+     }
+    },
+    {
+     "id": "4242402",
+     "displayName": "Elijah Hicks",
+     "position": {
+      "abbreviation": "S"
+     },
+     "injuries": [
+      {
+       "status": "Out"
+      }
+     ],
+     "status": {
+      "type": "active"
+     }
+    },
+    {
+     "id": "4241007",
+     "displayName": "D'Marco Jackson",
+     "position": {
+      "abbreviation": "LB"
+     },
+     "injuries": [],
+     "status": {
+      "type": "active"
+     }
+    },
+    {
+     "id": "2576492",
+     "displayName": "Grady Jarrett",
+     "position": {
+      "abbreviation": "DE"
+     },
+     "injuries": [],
+     "status": {
+      "type": "active"
+     }
+    },
+    {
+     "id": "4243253",
+     "displayName": "Jaylon Johnson",
+     "position": {
+      "abbreviation": "CB"
+     },
+     "injuries": [],
+     "status": {
+      "type": "active"
+     }
+    },
+    {
+     "id": "3916577",
+     "displayName": "Cam Lewis",
+     "position": {
+      "abbreviation": "CB"
+     },
+     "injuries": [],
+     "status": {
+      "type": "active"
+     }
+    },
+    {
+     "id": "4877376",
+     "displayName": "Jayden Loving",
+     "position": {
+      "abbreviation": "DT"
+     },
+     "injuries": [
+      {
+       "status": "Out"
+      }
+     ],
+     "status": {
+      "type": "active"
+     }
+    },
+    {
+     "id": "4259181",
+     "displayName": "James Lynch",
+     "position": {
+      "abbreviation": "DT"
+     },
+     "injuries": [],
+     "status": {
+      "type": "active"
+     }
+    },
+    {
+     "id": "4870953",
+     "displayName": "Malik Muhammad II",
+     "position": {
+      "abbreviation": "CB"
+     },
+     "injuries": [],
+     "status": {
+      "type": "active"
+     }
+    },
+    {
+     "id": "4429067",
+     "displayName": "Clark Phillips III",
+     "position": {
+      "abbreviation": "CB"
+     },
+     "injuries": [],
+     "status": {
+      "type": "active"
+     }
+    },
+    {
+     "id": "4372576",
+     "displayName": "Jack Sanborn",
+     "position": {
+      "abbreviation": "LB"
+     },
+     "injuries": [],
+     "status": {
+      "type": "active"
+     }
+    },
+    {
+     "id": "4430822",
+     "displayName": "Noah Sewell",
+     "position": {
+      "abbreviation": "LB"
+     },
+     "injuries": [],
+     "status": {
+      "type": "active"
+     }
+    },
+    {
+     "id": "4035369",
+     "displayName": "Jeffery Simmons",
+     "position": {
+      "abbreviation": "DT"
+     },
+     "injuries": [],
+     "status": {
+      "type": "active"
+     }
+    },
+    {
+     "id": "4426374",
+     "displayName": "Tyrique Stevenson Sr.",
+     "position": {
+      "abbreviation": "CB"
+     },
+     "injuries": [],
+     "status": {
+      "type": "active"
+     }
+    },
+    {
+     "id": "3134690",
+     "displayName": "Montez Sweat",
+     "position": {
+      "abbreviation": "DE"
+     },
+     "injuries": [],
+     "status": {
+      "type": "active"
+     }
+    },
+    {
+     "id": "4954445",
+     "displayName": "Dillon Thieneman",
+     "position": {
+      "abbreviation": "S"
+     },
+     "injuries": [],
+     "status": {
+      "type": "active"
+     }
+    },
+    {
+     "id": "4879561",
+     "displayName": "Skyler Thomas",
+     "position": {
+      "abbreviation": "S"
+     },
+     "injuries": [],
+     "status": {
+      "type": "active"
+     }
+    },
+    {
+     "id": "4432804",
+     "displayName": "Shemar Turner",
+     "position": {
+      "abbreviation": "DT"
+     },
+     "injuries": [],
+     "status": {
+      "type": "active"
+     }
+    },
+    {
+     "id": "4875381",
+     "displayName": "Jordan van den Berg",
+     "position": {
+      "abbreviation": "DT"
+     },
+     "injuries": [],
+     "status": {
+      "type": "active"
+     }
+    },
+    {
+     "id": "3122797",
+     "displayName": "Isaac Yiadom",
+     "position": {
+      "abbreviation": "CB"
+     },
+     "injuries": [
+      {
+       "status": "Out"
+      }
+     ],
+     "status": {
+      "type": "active"
+     }
+    }
+   ]
+  },
+  {
+   "position": "specialTeam",
+   "items": [
+    {
+     "id": "2980138",
+     "displayName": "Scott Daly",
+     "position": {
+      "abbreviation": "LS"
+     },
+     "injuries": [],
+     "status": {
+      "type": "active"
+     }
+    },
+    {
+     "id": "17427",
+     "displayName": "Cairo Santos",
+     "position": {
+      "abbreviation": "PK"
+     },
+     "injuries": [],
+     "status": {
+      "type": "active"
+     }
+    },
+    {
+     "id": "4686889",
+     "displayName": "Tory Taylor",
+     "position": {
+      "abbreviation": "P"
+     },
+     "injuries": [],
+     "status": {
+      "type": "active"
+     }
+    }
+   ]
+  },
+  {
+   "position": "injuredReserveOrOut",
+   "items": [
+    {
+     "id": "4036032",
+     "displayName": "Brittain Brown",
+     "position": {
+      "abbreviation": "RB"
+     },
+     "injuries": [
+      {
+       "status": "Injured Reserve"
+      }
+     ],
+     "status": {
+      "type": "day-to-day"
+     }
+    },
+    {
+     "id": "4239094",
+     "displayName": "Coby Bryant",
+     "position": {
+      "abbreviation": "S"
+     },
+     "injuries": [
+      {
+       "status": "Injured Reserve"
+      }
+     ],
+     "status": {
+      "type": "day-to-day"
+     }
+    },
+    {
+     "id": "4245655",
+     "displayName": "Tony Fields II",
+     "position": {
+      "abbreviation": "LB"
+     },
+     "injuries": [
+      {
+       "status": "Injured Reserve"
+      }
+     ],
+     "status": {
+      "type": "day-to-day"
+     }
+    },
+    {
+     "id": "4917592",
+     "displayName": "Dallis Flowers",
+     "position": {
+      "abbreviation": "CB"
+     },
+     "injuries": [
+      {
+       "status": "Injured Reserve"
+      }
+     ],
+     "status": {
+      "type": "day-to-day"
+     }
+    },
+    {
+     "id": "4429970",
+     "displayName": "Ruben Hyppolite II",
+     "position": {
+      "abbreviation": "LB"
+     },
+     "injuries": [
+      {
+       "status": "Injured Reserve"
+      }
+     ],
+     "status": {
+      "type": "day-to-day"
+     }
+    },
+    {
+     "id": "4251007",
+     "displayName": "Braxton Jones",
+     "position": {
+      "abbreviation": "OT"
+     },
+     "injuries": [
+      {
+       "status": "Injured Reserve"
+      }
+     ],
+     "status": {
+      "type": "day-to-day"
+     }
+    },
+    {
+     "id": "4916349",
+     "displayName": "Nikola Kalinic",
+     "position": {
+      "abbreviation": "TE"
+     },
+     "injuries": [
+      {
+       "status": "Injured Reserve"
+      }
+     ],
+     "status": {
+      "type": "day-to-day"
+     }
+    },
+    {
+     "id": "4258595",
+     "displayName": "Cole Kmet",
+     "position": {
+      "abbreviation": "TE"
+     },
+     "injuries": [
+      {
+       "status": "Injured Reserve"
+      }
+     ],
+     "status": {
+      "type": "day-to-day"
+     }
+    },
+    {
+     "id": "5150662",
+     "displayName": "Hayden Large",
+     "position": {
+      "abbreviation": "TE"
+     },
+     "injuries": [
+      {
+       "status": "Injured Reserve"
+      }
+     ],
+     "status": {
+      "type": "day-to-day"
+     }
+    },
+    {
+     "id": "4242659",
+     "displayName": "Dayo Odeyingbo",
+     "position": {
+      "abbreviation": "DE"
+     },
+     "injuries": [
+      {
+       "status": "Injured Reserve"
+      }
+     ],
+     "status": {
+      "type": "day-to-day"
+     }
+    },
+    {
+     "id": "4257364",
+     "displayName": "Zavier Scott",
+     "position": {
+      "abbreviation": "RB"
+     },
+     "injuries": [
+      {
+       "status": "Injured Reserve"
+      }
+     ],
+     "status": {
+      "type": "day-to-day"
+     }
+    },
+    {
+     "id": "4241611",
+     "displayName": "Nephi Sewell",
+     "position": {
+      "abbreviation": "LB"
+     },
+     "injuries": [
+      {
+       "status": "Injured Reserve"
+      }
+     ],
+     "status": {
+      "type": "day-to-day"
+     }
+    },
+    {
+     "id": "3116726",
+     "displayName": "Kentavius Street",
+     "position": {
+      "abbreviation": "DT"
+     },
+     "injuries": [
+      {
+       "status": "Injured Reserve"
+      }
+     ],
+     "status": {
+      "type": "day-to-day"
+     }
+    }
+   ]
+  },
+  {
+   "position": "suspended",
+   "items": []
+  },
+  {
+   "position": "practiceSquad",
+   "items": [
+    {
+     "id": "4243315",
+     "displayName": "Salvon Ahmed",
+     "position": {
+      "abbreviation": "RB"
+     },
+     "injuries": [],
+     "status": {
+      "type": "practice-squad"
+     }
+    },
+    {
+     "id": "4709983",
+     "displayName": "Caden Barnett",
+     "position": {
+      "abbreviation": "G"
+     },
+     "injuries": [],
+     "status": {
+      "type": "practice-squad"
+     }
+    },
+    {
+     "id": "4242292",
+     "displayName": "Earnest Brown IV",
+     "position": {
+      "abbreviation": "DE"
+     },
+     "injuries": [],
+     "status": {
+      "type": "practice-squad"
+     }
+    },
+    {
+     "id": "3929814",
+     "displayName": "Josh Butler",
+     "position": {
+      "abbreviation": "CB"
+     },
+     "injuries": [],
+     "status": {
+      "type": "practice-squad"
+     }
+    },
+    {
+     "id": "4696723",
+     "displayName": "Beau Gardner",
+     "position": {
+      "abbreviation": "LS"
+     },
+     "injuries": [],
+     "status": {
+      "type": "practice-squad"
+     }
+    },
+    {
+     "id": "4379769",
+     "displayName": "Qadir Ismail",
+     "position": {
+      "abbreviation": "TE"
+     },
+     "injuries": [],
+     "status": {
+      "type": "practice-squad"
+     }
+    },
+    {
+     "id": "4240900",
+     "displayName": "Buddy Johnson",
+     "position": {
+      "abbreviation": "LB"
+     },
+     "injuries": [],
+     "status": {
+      "type": "practice-squad"
+     }
+    },
+    {
+     "id": "4362103",
+     "displayName": "Christian Jones",
+     "position": {
+      "abbreviation": "OT"
+     },
+     "injuries": [],
+     "status": {
+      "type": "practice-squad"
+     }
+    },
+    {
+     "id": "4360203",
+     "displayName": "Elijah Jones",
+     "position": {
+      "abbreviation": "CB"
+     },
+     "injuries": [],
+     "status": {
+      "type": "practice-squad"
+     }
+    },
+    {
+     "id": "4684963",
+     "displayName": "Wayne Matthews III",
+     "position": {
+      "abbreviation": "LB"
+     },
+     "injuries": [],
+     "status": {
+      "type": "practice-squad"
+     }
+    },
+    {
+     "id": "3914397",
+     "displayName": "Scotty Miller",
+     "position": {
+      "abbreviation": "WR"
+     },
+     "injuries": [],
+     "status": {
+      "type": "practice-squad"
+     }
+    },
+    {
+     "id": "4685183",
+     "displayName": "JP Richardson",
+     "position": {
+      "abbreviation": "WR"
+     },
+     "injuries": [],
+     "status": {
+      "type": "practice-squad"
+     }
+    },
+    {
+     "id": "4682641",
+     "displayName": "Marlen Sewell",
+     "position": {
+      "abbreviation": "S"
+     },
+     "injuries": [],
+     "status": {
+      "type": "practice-squad"
+     }
+    },
+    {
+     "id": "4372418",
+     "displayName": "Keidron Smith",
+     "position": {
+      "abbreviation": "DB"
+     },
+     "injuries": [],
+     "status": {
+      "type": "practice-squad"
+     }
+    }
+   ]
+  }
+ ]
+}

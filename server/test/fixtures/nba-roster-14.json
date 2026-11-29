@@ -1,0 +1,191 @@
+{
+ "athletes": [
+  {
+   "id": "4066261",
+   "displayName": "Bam Adebayo",
+   "position": {
+    "abbreviation": "C"
+   },
+   "injuries": [],
+   "status": {
+    "type": "active"
+   }
+  },
+  {
+   "id": "3032977",
+   "displayName": "Giannis Antetokounmpo",
+   "position": {
+    "abbreviation": "F"
+   },
+   "injuries": [],
+   "status": {
+    "type": "active"
+   }
+  },
+  {
+   "id": "5107157",
+   "displayName": "Ryan Conwell",
+   "position": {
+    "abbreviation": "G"
+   },
+   "injuries": [],
+   "status": {
+    "type": "active"
+   }
+  },
+  {
+   "id": "4837356",
+   "displayName": "Tre Donaldson",
+   "position": {
+    "abbreviation": "G"
+   },
+   "injuries": [],
+   "status": {
+    "type": "active"
+   }
+  },
+  {
+   "id": "3899664",
+   "displayName": "Simone Fontecchio",
+   "position": {
+    "abbreviation": "F"
+   },
+   "injuries": [],
+   "status": {
+    "type": "active"
+   }
+  },
+  {
+   "id": "4431772",
+   "displayName": "Myron Gardner",
+   "position": {
+    "abbreviation": "F"
+   },
+   "injuries": [],
+   "status": {
+    "type": "active"
+   }
+  },
+  {
+   "id": "4700818",
+   "displayName": "Vladislav Goldin",
+   "position": {
+    "abbreviation": "C"
+   },
+   "injuries": [],
+   "status": {
+    "type": "active"
+   }
+  },
+  {
+   "id": "2528210",
+   "displayName": "Tim Hardaway Jr.",
+   "position": {
+    "abbreviation": "G"
+   },
+   "injuries": [],
+   "status": {
+    "type": "active"
+   }
+  },
+  {
+   "id": "4431786",
+   "displayName": "Keshad Johnson",
+   "position": {
+    "abbreviation": "F"
+   },
+   "injuries": [],
+   "status": {
+    "type": "active"
+   }
+  },
+  {
+   "id": "4997528",
+   "displayName": "Nikola Jovic",
+   "position": {
+    "abbreviation": "F"
+   },
+   "injuries": [],
+   "status": {
+    "type": "active"
+   }
+  },
+  {
+   "id": "4601025",
+   "displayName": "Pelle Larsson",
+   "position": {
+    "abbreviation": "G"
+   },
+   "injuries": [],
+   "status": {
+    "type": "active"
+   }
+  },
+  {
+   "id": "4278053",
+   "displayName": "Davion Mitchell",
+   "position": {
+    "abbreviation": "G"
+   },
+   "injuries": [],
+   "status": {
+    "type": "active"
+   }
+  },
+  {
+   "id": "3064482",
+   "displayName": "Bobby Portis",
+   "position": {
+    "abbreviation": "F"
+   },
+   "injuries": [],
+   "status": {
+    "type": "active"
+   }
+  },
+  {
+   "id": "4278076",
+   "displayName": "Nick Richards",
+   "position": {
+    "abbreviation": "C"
+   },
+   "injuries": [],
+   "status": {
+    "type": "active"
+   }
+  },
+  {
+   "id": "4066993",
+   "displayName": "Dru Smith",
+   "position": {
+    "abbreviation": "G"
+   },
+   "injuries": [],
+   "status": {
+    "type": "active"
+   }
+  },
+  {
+   "id": "6475",
+   "displayName": "Klay Thompson",
+   "position": {
+    "abbreviation": "G"
+   },
+   "injuries": [],
+   "status": {
+    "type": "active"
+   }
+  },
+  {
+   "id": "3059319",
+   "displayName": "Andrew Wiggins",
+   "position": {
+    "abbreviation": "F"
+   },
+   "injuries": [],
+   "status": {
+    "type": "active"
+   }
+  }
+ ]
+}

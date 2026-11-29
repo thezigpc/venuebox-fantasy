@@ -1,0 +1,32 @@
+# Standalone deployment on a Linux Docker host: docker compose up -d --build
+#
+# Standalone, patrons can watch the boards but can't sign in to play: members come from a
+# Bar Games box. Useful for trying the staff page and the TV board.
+# Publishes to 127.0.0.1 only. Check `docker ps` for a free host port first.
+services:
+  app:
+    build: .
+    container_name: fantasy-app
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${HOST_PORT:-3018}:3018"
+    environment:
+      PORT: "3018"
+      DATA_DIR: /data
+      GAME_NAME: "${GAME_NAME:-}"
+      # Leave unset to use the first-run setup screen.
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:-}"
+      LOG_LEVEL: "${LOG_LEVEL:-info}"
+    volumes:
+      # Contests, entries, settings, the stats cache and the paid source's key live here.
+      # The image runs as uid 1000: `sudo chown -R 1000:1000 ./data` if root created it.
+      - ./data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3018/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3

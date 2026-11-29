@@ -1,0 +1,211 @@
+{
+ "athletes": [
+  {
+   "id": "4683730",
+   "displayName": "Jaden Akins",
+   "position": {
+    "abbreviation": "G"
+   },
+   "injuries": [],
+   "status": {
+    "type": "active"
+   }
+  },
+  {
+   "id": "4277869",
+   "displayName": "Jose Alvarado",
+   "position": {
+    "abbreviation": "G"
+   },
+   "injuries": [],
+   "status": {
+    "type": "active"
+   }
+  },
+  {
+   "id": "3934719",
+   "displayName": "OG Anunoby",
+   "position": {
+    "abbreviation": "F"
+   },
+   "injuries": [
+    {
+     "status": "Out"
+    }
+   ],
+   "status": {
+    "type": "active"
+   }
+  },
+  {
+   "id": "3147657",
+   "displayName": "Mikal Bridges",
+   "position": {
+    "abbreviation": "G"
+   },
+   "injuries": [],
+   "status": {
+    "type": "active"
+   }
+  },
+  {
+   "id": "3934672",
+   "displayName": "Jalen Brunson",
+   "position": {
+    "abbreviation": "G"
+   },
+   "injuries": [],
+   "status": {
+    "type": "active"
+   }
+  },
+  {
+   "id": "2528426",
+   "displayName": "Jordan Clarkson",
+   "position": {
+    "abbreviation": "G"
+   },
+   "injuries": [
+    {
+     "status": "Out"
+    }
+   ],
+   "status": {
+    "type": "active"
+   }
+  },
+  {
+   "id": "5211983",
+   "displayName": "Pacome Dadiet",
+   "position": {
+    "abbreviation": "F"
+   },
+   "injuries": [],
+   "status": {
+    "type": "active"
+   }
+  },
+  {
+   "id": "5289900",
+   "displayName": "Mohamed Diawara",
+   "position": {
+    "abbreviation": "F"
+   },
+   "injuries": [],
+   "status": {
+    "type": "active"
+   }
+  },
+  {
+   "id": "6585",
+   "displayName": "Andre Drummond",
+   "position": {
+    "abbreviation": "C"
+   },
+   "injuries": [
+    {
+     "status": "Out"
+    }
+   ],
+   "status": {
+    "type": "active"
+   }
+  },
+  {
+   "id": "3062679",
+   "displayName": "Josh Hart",
+   "position": {
+    "abbreviation": "G"
+   },
+   "injuries": [
+    {
+     "status": "Day-To-Day"
+    }
+   ],
+   "status": {
+    "type": "active"
+   }
+  },
+  {
+   "id": "4897943",
+   "displayName": "Dalton Knecht",
+   "position": {
+    "abbreviation": "F"
+   },
+   "injuries": [],
+   "status": {
+    "type": "active"
+   }
+  },
+  {
+   "id": "4433225",
+   "displayName": "Tyler Kolek",
+   "position": {
+    "abbreviation": "G"
+   },
+   "injuries": [],
+   "status": {
+    "type": "active"
+   }
+  },
+  {
+   "id": "4431823",
+   "displayName": "Miles McBride",
+   "position": {
+    "abbreviation": "G"
+   },
+   "injuries": [
+    {
+     "status": "Out"
+    }
+   ],
+   "status": {
+    "type": "active"
+   }
+  },
+  {
+   "id": "4838721",
+   "displayName": "Tyler Nickel",
+   "position": {
+    "abbreviation": "F"
+   },
+   "injuries": [],
+   "status": {
+    "type": "active"
+   }
+  },
+  {
+   "id": "3914044",
+   "displayName": "Landry Shamet",
+   "position": {
+    "abbreviation": "G"
+   },
+   "injuries": [],
+   "status": {
+    "type": "active"
+   }
+  },
+  {
+   "id": "3136195",
+   "displayName": "Karl-Anthony Towns",
+   "position": {
+    "abbreviation": "C"
+   },
+   "injuries": [],
+   "status": {
+    "type": "active"
+   }
+  },
+  {
+   "id": "4432808",
+   "displayName": "James Wiseman",
+   "position": {
+    "abbreviation": "C"
+   },
+   "injuries": [],
+   "status": {
+    "type": "active"
+   }
+  }
+ ]
+}

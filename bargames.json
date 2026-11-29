@@ -1,0 +1,47 @@
+{
+  "id": "fantasy",
+  "name": "Fantasy League",
+  "kind": "app",
+  "version": "0.1.0",
+  "image": "ghcr.io/thezigpc/fantasy:0.1.0",
+  "description": "Free fantasy sports for the venue's regulars: pick athletes under a cap, score from real games, climb the venue leaderboard.",
+  "port": 3018,
+  "sdk": {
+    "version": "0.23.0",
+    "level": 2
+  },
+  "routes": {
+    "player": "/",
+    "table": "/tv",
+    "admin": "/admin"
+  },
+  "routing": {
+    "basePath": true
+  },
+  "health": "/health",
+  "events": [
+    "x-fantasy-contest-started",
+    "x-fantasy-lineups-locked",
+    "x-fantasy-leader-changed",
+    "x-fantasy-contest-ended"
+  ],
+  "commands": [],
+  "brandable": [
+    "displayName",
+    "tagline",
+    "accent"
+  ],
+  "resources": {
+    "memory": "256m",
+    "cpus": 1
+  },
+  "network": {
+    "internet": true
+  },
+  "env": {
+    "DATA_DIR": "/data"
+  },
+  "members": {
+    "read": true
+  }
+}

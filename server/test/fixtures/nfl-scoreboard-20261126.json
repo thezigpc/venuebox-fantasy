@@ -1,0 +1,130 @@
+{
+ "events": [
+  {
+   "id": "401873081",
+   "date": "2026-11-26T18:00Z",
+   "competitions": [
+    {
+     "date": "2026-11-26T18:00Z",
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "35",
+       "team": {
+        "id": "8",
+        "abbreviation": "DET",
+        "displayName": "Detroit Lions",
+        "color": "0076b6"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "39",
+       "team": {
+        "id": "3",
+        "abbreviation": "CHI",
+        "displayName": "Chicago Bears",
+        "color": "0b1c3a"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401873080",
+   "date": "2026-11-26T21:30Z",
+   "competitions": [
+    {
+     "date": "2026-11-26T21:30Z",
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "38",
+       "team": {
+        "id": "6",
+        "abbreviation": "DAL",
+        "displayName": "Dallas Cowboys",
+        "color": "002a5c"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "39",
+       "team": {
+        "id": "21",
+        "abbreviation": "PHI",
+        "displayName": "Philadelphia Eagles",
+        "color": "06424d"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401873082",
+   "date": "2026-11-27T01:20Z",
+   "competitions": [
+    {
+     "date": "2026-11-27T01:20Z",
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "13",
+       "team": {
+        "id": "2",
+        "abbreviation": "BUF",
+        "displayName": "Buffalo Bills",
+        "color": "00338d"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "10",
+       "team": {
+        "id": "12",
+        "abbreviation": "KC",
+        "displayName": "Kansas City Chiefs",
+        "color": "e31837"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,88 @@
+{
+ "events": [
+  {
+   "id": "401909326",
+   "date": "2026-11-28T00:00Z",
+   "competitions": [
+    {
+     "date": "2026-11-28T00:00Z",
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "105",
+       "team": {
+        "id": "18",
+        "abbreviation": "NY",
+        "displayName": "New York Knicks",
+        "color": "1d428a"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "108",
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "color": "98002e"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401909327",
+   "date": "2026-11-28T00:30Z",
+   "competitions": [
+    {
+     "date": "2026-11-28T00:30Z",
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "113",
+       "team": {
+        "id": "8",
+        "abbreviation": "DET",
+        "displayName": "Detroit Pistons",
+        "color": "1d428a"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "98",
+       "team": {
+        "id": "15",
+        "abbreviation": "MIL",
+        "displayName": "Milwaukee Bucks",
+        "color": "00471b"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
