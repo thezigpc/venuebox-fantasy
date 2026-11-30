@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.3 (2026-11-29)
+
+- "What to run" counts men's college basketball again. A month of it is 12 MB from ESPN, over
+  the app's 8 MB cap, and cut at 1000 games (December has about 1325), so it errored and fell
+  back to the calendar. It's now counted day by day (31 requests, spaced like every other,
+  in the background). Any other sport whose month comes back over the cap or cut short falls
+  back the same way.
+
 ## 0.1.2 (2026-11-29)
 
 SDK 0.26.0: venue points.

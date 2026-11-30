@@ -1,18 +1,18 @@
-# Bar Games integration report: Fantasy League 0.1.2
+# Bar Games integration report: Fantasy League 0.1.3
 
 - **Module:** `fantasy`, kind `app`, port 3018, `routing.basePath: true`, SDK 0.26.0, level 2.
 - **Manifest extras:** `"network": { "internet": true }` (the stats feeds), `"members": { "read": true, "points": true }`.
-- **Image:** `ghcr.io/thezigpc/fantasy:0.1.2`.
+- **Image:** `ghcr.io/thezigpc/fantasy:0.1.3`.
 
 ## Checks
 
-`npx bargames validate .`: `✓ fantasy@0.1.2 (sdk level 2)`, with the expected warning that
+`npx bargames validate .`: `✓ fantasy@0.1.3 (sdk level 2)`, with the expected warning that
 the image isn't pinned by digest.
 
 `npx bargames check` against `npx bargames mock-box . --base /fantasy`:
 
 ```
-fantasy@0.1.2 · level 2 · http://127.0.0.1:3018
+fantasy@0.1.3 · level 2 · http://127.0.0.1:3018
 ✓ health /health → 200
 ✓ /__bargames/venue.json returns the box's branding ("Fantasy League (mock)")
 ✓ /__bargames/theme.css served

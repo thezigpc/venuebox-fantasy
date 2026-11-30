@@ -8,8 +8,11 @@ import type { Game, GameStats, Player, SportId } from "@fantasy/shared";
 export class SourceError extends Error {
   constructor(
     message: string,
-    /** "http" (an error status), "network", "format" (the provider changed its answer), "unsupported". */
-    readonly kind: "http" | "network" | "format" | "unsupported" | "config",
+    /**
+     * "http" (an error status), "network", "format" (the provider changed its answer),
+     * "unsupported", "config", or "size" (more than one answer can hold: ask for less).
+     */
+    readonly kind: "http" | "network" | "format" | "unsupported" | "config" | "size",
     readonly status?: number,
   ) {
     super(message);
@@ -26,6 +29,10 @@ export interface StatsSource {
   /** The games on one of the source's calendar days ("2026-12-06"). */
   day(sport: SportId, day: string): Promise<Game[]>;
   /** Start times of the games in a month ("2026-12"): for counting, not for contests. */
+  /**
+   * Start times for a month, for counting. Throws SourceError "size" when a month is too big
+   * for one answer: the cache then counts it day by day (with day()).
+   */
   month(sport: SportId, month: string): Promise<string[]>;
   players(sport: SportId): Promise<Player[]>;
   /** Raw stat lines for one game, with whether the source calls it final. */
@@ -52,9 +59,9 @@ export function createFetchJson(userAgent: string): FetchJson {
     try {
       if (!res.ok) throw new SourceError(`The stats source answered ${res.status}.`, "http", res.status);
       const len = Number(res.headers.get("content-length") ?? 0);
-      if (len > MAX_BYTES) throw new SourceError("The stats source's answer was too large.", "format");
+      if (len > MAX_BYTES) throw new SourceError("The stats source's answer was too large.", "size");
       const text = await res.text();
-      if (text.length > MAX_BYTES) throw new SourceError("The stats source's answer was too large.", "format");
+      if (text.length > MAX_BYTES) throw new SourceError("The stats source's answer was too large.", "size");
       try {
         return JSON.parse(text) as unknown;
       } catch {

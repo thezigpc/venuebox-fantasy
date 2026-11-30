@@ -5,7 +5,12 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { scoreLine, SPORTS } from "@fantasy/shared";
 import { parseRoster, parseScoreboard, parseSummary, EspnSource } from "../src/sources/espn.js";
-import { fixture, FakeEspn, CHI, DET } from "./fakes.js";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { createLogger } from "@bargames/gamekit/server";
+import { SportsData } from "../src/data.js";
+import { fixture, FakeEspn, CHI, DET, MIA, NYK } from "./fakes.js";
 
 const nflPoints = (stats: Record<string, number>) => scoreLine(stats, SPORTS.nfl.fantasy!.scoring);
 const nbaPoints = (stats: Record<string, number>) => scoreLine(SPORTS.nba.fantasy!.derive!(stats), SPORTS.nba.fantasy!.scoring);
@@ -79,4 +84,42 @@ test("the source: rosters for every team plus a D/ST each; requests carry no key
   assert.equal(src.scores("nba"), true);
   assert.equal(src.scores("mlb"), false);
   assert.equal(src.schedules("mlb"), true);
+});
+
+test("a month too big for one answer is counted day by day, through the same queue", async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), "fantasy-month-"));
+  try {
+    const espn = new FakeEspn();
+    const src = new EspnSource(espn.fetchJson);
+    const data = new SportsData({ dir, source: () => src, log: createLogger({ write: () => undefined }), tz: () => "America/New_York", spacingMs: 0 });
+    await data.init();
+    const team = (id: string) => ({ id, abbreviation: id, displayName: id });
+    espn.add("mens-college-basketball", { id: "cb1", start: "2026-12-05T17:00:00Z", home: team("1"), away: team("2"), state: "pre" });
+    espn.add("mens-college-basketball", { id: "cb2", start: "2026-12-31T23:00:00Z", home: team("3"), away: team("4"), state: "pre" });
+    espn.add("mens-college-basketball", { id: "cb-jan", start: "2027-01-02T17:00:00Z", home: team("1"), away: team("4"), state: "pre" });
+
+    // Men's college basketball: never asks for the month (12 MB, cut at 1000 games); one ask per day.
+    await data.refreshMonth("ncaab", "2026-12", 0);
+    const asked = espn.calls.filter((u) => u.includes("mens-college-basketball/scoreboard"));
+    assert.equal(asked.length, 31);
+    assert.ok(asked.every((u) => /dates=202612\d\d&/.test(u)), "days only, never the month");
+    assert.deepEqual(data.monthStarts("ncaab", "2026-12")!.sort(), ["2026-12-05T17:00:00.000Z", "2026-12-31T23:00:00.000Z"]);
+    assert.equal(data.healthOf("ncaab").errors, 0);
+
+    // A sport whose month answer comes back over the size cap falls back the same way.
+    espn.add("nba", { id: "nb1", start: "2026-12-10T00:30:00Z", home: NYK, away: MIA, state: "pre" });
+    espn.tooBigMonths.add("nba");
+    await data.refreshMonth("nba", "2026-12", 0);
+    assert.deepEqual(data.monthStarts("nba", "2026-12"), ["2026-12-10T00:30:00.000Z"]);
+    assert.equal(data.healthOf("nba").errors, 0);
+
+    // Everyone else: still one request for the month.
+    espn.add("nfl", { id: "nf1", start: "2026-12-06T18:00:00Z", home: DET, away: CHI, state: "pre" });
+    const before = espn.calls.length;
+    await data.refreshMonth("nfl", "2026-12", 0);
+    assert.equal(espn.calls.length - before, 1);
+    assert.match(espn.calls.at(-1)!, /dates=202612&/);
+  } finally {
+    await rm(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
+  }
 });

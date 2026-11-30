@@ -299,7 +299,10 @@ export class SportsData {
     const src = this.o.source();
     if (!src.schedules(sport)) return;
     try {
-      const starts = await this.request(`month:${sport}:${month}`, () => src.month(sport, month));
+      const starts = await this.request(`month:${sport}:${month}`, () => src.month(sport, month)).catch((err) => {
+        if (err instanceof SourceError && err.kind === "size") return this.monthByDay(sport, month);
+        throw err;
+      });
       const m = { at: this.now(), starts };
       this.months.set(`${sport}-${month}`, m);
       await writeAtomic(path.join(this.root, "months", `${sport}-${month}.json`), m);
@@ -308,6 +311,21 @@ export class SportsData {
       this.fail(sport, err);
       throw err;
     }
+  }
+
+  /**
+   * A month counted day by day, for a sport whose month is too big for one answer. Each day
+   * goes through the queue like any request (one at a time, spaced), so it takes a while: it
+   * only runs for "What to run", in the background, at most twice a day per month.
+   */
+  private async monthByDay(sport: SportId, month: string): Promise<string[]> {
+    const src = this.o.source();
+    const starts = new Map<string, string>();
+    for (let day = `${month}-01`; day.startsWith(month); day = addDays(day, 1)) {
+      const games = await this.request(`monthday:${sport}:${day}`, () => src.day(sport, day));
+      for (const g of games) if (g.state !== "canceled") starts.set(g.id, g.start);
+    }
+    return [...starts.values()];
   }
 
   /** Forget a sport's errors (staff pressed "Try now"). */

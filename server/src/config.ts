@@ -19,4 +19,4 @@ export const GAME_NAME = process.env.GAME_NAME ?? "";
 export const PRODUCTION = process.env.NODE_ENV === "production";
 /** The stats cache on disk is trimmed to this (MB). */
 export const CACHE_MB = num("FANTASY_CACHE_MB", 200);
-export const VERSION = "0.1.2";
+export const VERSION = "0.1.3";

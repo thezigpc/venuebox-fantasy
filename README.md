@@ -98,7 +98,9 @@ pretend balances.
 
 Behind one `StatsSource` interface (`server/src/sources/types.ts`), chosen under Sources and
 keys. Everything a provider sends is parsed in its adapter; the rest of the app never sees a
-provider URL or field name. Requests go out one at a time, at least a second apart.
+provider URL or field name. Requests go out one at a time, at least a second apart. Answers
+over 8 MB are refused; a month of schedules too big for one answer (men's college basketball:
+12 MB and 1000+ games) is counted day by day instead.
 
 | Source | Used for | Key | Terms and limits (checked 2026-11-29) |
 |---|---|---|---|

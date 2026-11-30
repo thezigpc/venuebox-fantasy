@@ -11,12 +11,16 @@ import { SourceError, type FetchJson, type StatsSource } from "./types.js";
 
 const BASE = "https://site.api.espn.com/apis/site/v2/sports";
 
-/** ESPN's path per sport, and the "groups" filter where the default is too narrow (college). */
-const PATHS: Record<SportId, { path: string; groups?: string }> = {
+/**
+ * ESPN's path per sport, the "groups" filter where the default is too narrow (college), and
+ * whether a month is too big for one answer. Division I men's basketball plays 1000+ games a
+ * month in season: one answer is 12 MB and ESPN cuts it at 1000 games (measured 2026-11-29).
+ */
+const PATHS: Record<SportId, { path: string; groups?: string; monthByDay?: boolean }> = {
   nfl: { path: "football/nfl" },
   ncaaf: { path: "football/college-football", groups: "80" },
   nba: { path: "basketball/nba" },
-  ncaab: { path: "basketball/mens-college-basketball", groups: "50" },
+  ncaab: { path: "basketball/mens-college-basketball", groups: "50", monthByDay: true },
   wnba: { path: "basketball/wnba" },
   mlb: { path: "baseball/mlb" },
   nhl: { path: "hockey/nhl" },
@@ -26,6 +30,9 @@ const PATHS: Record<SportId, { path: string; groups?: string }> = {
   pga: { path: "golf/pga" },
   nascar: { path: "racing/nascar-premier" },
 };
+
+/** ESPN's most games in one scoreboard answer. */
+const MONTH_LIMIT = 1000;
 
 /** The sports this version reads stats for. */
 const SCORED: SportId[] = ["nfl", "nba"];
@@ -311,8 +318,13 @@ export class EspnSource implements StatsSource {
 
   async month(sport: SportId, month: string): Promise<string[]> {
     // A whole month in one request (ESPN refuses ranges of days). Counts only: it can come back
-    // unsorted or a little short, so contests never use it.
-    const games = parseScoreboard(sport, await this.fetchJson(this.url(sport, "scoreboard", { dates: month.replace("-", ""), limit: "1000" })));
+    // unsorted or a little short, so contests never use it. Too big for one answer (known, over
+    // the size cap, or cut at the limit): the cache counts it day by day instead.
+    if (PATHS[sport].monthByDay) throw new SourceError("A month is too big for one answer.", "size");
+    const raw = await this.fetchJson(this.url(sport, "scoreboard", { dates: month.replace("-", ""), limit: String(MONTH_LIMIT) }));
+    const events = (raw as { events?: unknown })?.events;
+    if (Array.isArray(events) && events.length >= MONTH_LIMIT) throw new SourceError("The month's answer was cut short.", "size");
+    const games = parseScoreboard(sport, raw);
     return [...new Map(games.filter((g) => g.state !== "canceled").map((g) => [g.id, g.start])).values()];
   }
 

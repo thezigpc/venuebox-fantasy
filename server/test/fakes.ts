@@ -48,7 +48,11 @@ export class FakeEspn {
   /** Make every request fail (feed down). */
   down = false;
 
-  add(sport: "nfl" | "nba", g: FakeGame): FakeGame {
+  /** Sports (ESPN's path name) whose month answers are over the size cap. */
+  tooBigMonths = new Set<string>();
+
+  /** sport: "nfl", "nba", or ESPN's path name for others ("mens-college-basketball"). */
+  add(sport: string, g: FakeGame): FakeGame {
     this.games.set(g.id, { sport, g });
     return g;
   }
@@ -81,6 +85,7 @@ export class FakeEspn {
     const endpoint = parts.slice(parts.indexOf("sports") + 3).join("/");
     if (endpoint === "scoreboard") {
       const dates = u.searchParams.get("dates") ?? "";
+      if (dates.length === 6 && this.tooBigMonths.has(sport)) throw new SourceError("The stats source's answer was too large.", "size");
       const events = [...this.games.values()].filter((x) => x.sport === sport && (dates.length === 6 ? espnDay(x.g.start).startsWith(dates) : espnDay(x.g.start) === dates)).map((x) => this.event(x.g));
       return { events };
     }
